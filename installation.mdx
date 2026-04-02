@@ -1,0 +1,82 @@
+---
+title: "Installation"
+description: "Install RP-1 and all required dependencies using CKAN, the recommended package manager for Kerbal Space Program mods."
+---
+
+CKAN (the Comprehensive Kerbal Archive Network) is the recommended way to install RP-1. It resolves dependencies automatically, installs compatible versions, and makes updates straightforward. Manual installation is possible but not recommended given the size of the mod stack.
+
+<Warning>
+  Install RP-1 into a **clean KSP installation** that contains no other mods. Adding RP-1 on top of an existing modded install frequently causes conflicts and is not supported.
+</Warning>
+
+## Install with CKAN (recommended)
+
+<Steps>
+  <Step title="Download and open CKAN">
+    Download the latest CKAN release from [github.com/KSP-CKAN/CKAN/releases](https://github.com/KSP-CKAN/CKAN/releases) and launch it. Point it at your KSP installation directory if it does not detect it automatically.
+  </Step>
+  <Step title="Search for RP-1">
+    In the CKAN mod list, search for **RP-1**. Select it and click **Go to changes** to review the full dependency tree before installing.
+  </Step>
+  <Step title="Apply changes">
+    Click **Apply changes**. CKAN downloads and installs RP-1 together with all required mods listed below. This can take several minutes depending on your connection speed — Real Solar System and its textures are large downloads.
+  </Step>
+  <Step title="Launch KSP">
+    Once CKAN reports success, launch KSP. On first load, Module Manager compiles all patches, which takes longer than a normal startup. Wait for the main menu to appear before starting a new career game.
+  </Step>
+</Steps>
+
+<Note>
+  Nightly development builds are available at [nightly.link/KSP-RO/RP-1/workflows/build/master/RP-1.zip](https://nightly.link/KSP-RO/RP-1/workflows/build/master/RP-1.zip). These builds contain the latest changes from the `master` branch and may be unstable. Use them only if you want to test unreleased features or help with bug reports.
+</Note>
+
+## Required mods
+
+These mods are required for RP-1 to function correctly. CKAN installs them automatically.
+
+| Mod | Purpose |
+|---|---|
+| **Realism Overhaul** (+ required mods, including **Real Solar System**) | Core realism layer: rescaled solar system, realistic part stats, propellants, and atmospheric model |
+| **Module Manager** | Applies all configuration patches at load time |
+| **SXT Continued** | Provides engine models referenced by RP-1 configs |
+| **Contract Configurator** | Enables the complex contract scripting used by RP-1 |
+| **Custom Barn Kit** | Allows RP-1 to define custom facility upgrade tiers and costs |
+| **Ven's Stock Revamp — Core** | Provides part models required for several RP-1 engines |
+| **Ven's Stock Revamp — New Parts** | Additional part models required for engines |
+| **Click Through Blocker** | Prevents mouse clicks from passing through UI windows into the scene |
+| **Toolbar Controller** | Unified toolbar API used by several RP-1 subsystems |
+| **Kerbalism (RO Config)** | Life support, component failures, and science experiments tuned for RP-1 |
+| **KSP Community Fixes** | Bug fixes for the base game required for stable RP-1 operation |
+
+## Recommended RO-Mods
+
+These mods were created specifically for the RO/RP-1 suite. They provide high-quality, well-balanced parts with thorough RP-1 integration and are strongly recommended for the best experience.
+
+<CardGroup cols={2}>
+  <Card title="ROEngines" icon="fire-flame-curved" href="/reference/recommended-mods">
+    A comprehensive collection of historically accurate rocket engines with realistic performance parameters and TestFlight data.
+  </Card>
+  <Card title="ROTanks" icon="database" href="/reference/recommended-mods">
+    Procedural and pre-made propellant tanks sized and configured for realistic rockets.
+  </Card>
+  <Card title="ROCapsules" icon="capsules" href="/reference/recommended-mods">
+    Historically modeled crewed capsules and spacecraft with accurate mass, dimensions, and crew capacity.
+  </Card>
+  <Card title="ROSolar" icon="sun" href="/reference/recommended-mods">
+    Solar panel parts modeled after real spacecraft solar arrays, with accurate power output and tracking behavior.
+  </Card>
+</CardGroup>
+
+For a broader list of mods that are compatible with and enhanced by RP-1, see the [Recommended mods](/reference/recommended-mods) reference page.
+
+## Manual installation
+
+If you prefer not to use CKAN, you can install RP-1 manually:
+
+1. Download the latest release from the [GitHub releases page](https://github.com/KSP-RO/RP-1/releases).
+2. Install every mod listed in the **Required mods** table above from its own source, taking care to use versions that are compatible with your KSP version.
+3. Extract the RP-1 `GameData` folder contents into your KSP `GameData` directory, merging folders as prompted.
+
+<Warning>
+  Manual installation requires you to track and update each dependency yourself. Version mismatches between RP-1 and its dependencies are a common source of bugs. CKAN handles this automatically and is strongly preferred.
+</Warning>

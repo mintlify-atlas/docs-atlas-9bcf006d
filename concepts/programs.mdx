@@ -1,0 +1,254 @@
+---
+title: "Space programs"
+description: How programs work in RP-1 — accepting programs from the Administration Building, funding streams, speed options, Confidence costs, objectives, and how completion rewards reputation.
+---
+
+Programs are the economic backbone of an RP-1 career. They represent government mandates given to your agency: complete a defined set of contracts within a given timeframe, and in return you receive a steady stream of funding over the program's duration. You manage programs from the **Administration Building**.
+
+## Accepting a program
+
+Open the Administration Building and browse the available programs. Each program displays its title, description, required objectives, nominal duration, and total funding. To accept a program, you must:
+
+1. Have a completed prerequisite program (if any are listed under `requirementsPrettyText`)
+2. Have enough **Confidence** to cover the activation cost for your chosen speed
+3. Have available program slots (the number of slot points the program costs must not exceed your remaining capacity)
+
+When you accept a program, the Confidence cost is deducted immediately and the funding clock starts.
+
+## Program slots
+
+Your Administration Building level determines how many total **program slot points** you can run simultaneously (shown as `Program Points: X/Y` in the programs window). Each program has a `slots` value that indicates how many points it occupies:
+
+- Most early programs occupy **2 slots**
+- Larger or more resource-intensive programs occupy **3 slots**
+- Some focused single-objective programs occupy **1 slot**
+
+Upgrading the Administration Building increases your total slot capacity, allowing you to run more programs at once.
+
+## Speed options
+
+When accepting a program you choose one of three speeds. Speed cannot be changed after acceptance.
+
+| Speed | Duration multiplier | Confidence cost | Rep penalty multiplier |
+|---|---|---|---|
+| **Slow** | 1.5× nominal | None | 1.0× |
+| **Normal** | 1.0× nominal | Base cost | 1.0× |
+| **Fast** | 0.75× nominal | 2× base cost | 1.5× |
+
+Slow gives you more time to complete objectives (and more time for funding to accrue) at no Confidence cost. Fast compresses the deadline — you must complete objectives sooner, and if you run over the deadline the reputation penalty per year late is multiplied by 1.5×. Fast speed requires double the Confidence of Normal.
+
+<Warning>
+  Running a program at Fast speed is only worthwhile if you are confident you can complete all required objectives well ahead of the deadline. Missing a Fast-speed deadline is more expensive in reputation than missing a Normal or Slow deadline.
+</Warning>
+
+## Funding curves
+
+Programs do not pay out funding evenly over time. Each program specifies a `fundingCurve` that shapes when you receive money. The available curves are defined in `ProgramHandlerSettings.cfg`:
+
+| Curve | Character |
+|---|---|
+| `Flat` | Roughly linear payout; small bonus after nominal duration |
+| `SlowRampup` | Very little early, majority in the second half |
+| `MildRampup` | Modest early payout, picks up in the back half |
+| `MildBackloaded` | Most funding in the last 35% of the duration |
+| `Backloaded` | Strongly weighted toward the final quarter |
+| `StrongBackloaded` | Heavily concentrated at the end |
+| `Frontloaded` | Majority paid in the first 35% |
+| `StrongFrontloaded` | Most funding in the first half |
+| `BimodalBackloaded` | Two peaks — a smaller early burst, then a larger late surge |
+| `Mid` | Peaks around the program midpoint |
+| `StrongMidloaded` | Concentrated around the 50–70% mark |
+| `MildRampdown` | Starts near-linear then tapers off after the midpoint |
+
+Early programs like `SuborbRocketDev` use `SlowRampup`, meaning your funding is sparse at first and ramps up as you near completion. `EarlyXPlanes` uses `BimodalBackloaded`, giving a small early payment then a larger surge toward the end.
+
+## Objectives and optionals
+
+Every program has two contract lists:
+
+- **OBJECTIVES** — Required contracts. You must complete all of them before you can mark the program complete. Some objectives can use `ANY` logic, where completing any one of several contracts satisfies the requirement.
+- **OPTIONALS** — Bonus contracts associated with the program. Completing optional contracts converts their reputation reward into Confidence at the program's `repToConfidence` rate (default 5:1 globally). Optionals are not required to finish the program.
+
+When all objectives are met, a **Complete** button appears in the Administration Building. Clicking it ends the program, pays out any remaining funding, and applies the early/late reputation delta.
+
+## Reputation on completion
+
+```text
+Early bonus  = repDeltaOnCompletePerYearEarly × years_remaining
+Late penalty = repPenaltyPerYearLate × years_overdue  (× 1.5 if Fast speed)
+```
+
+Finishing a program before its deadline earns bonus reputation scaled by how early you finish. Finishing late costs reputation scaled by how far past the deadline you are. This creates a strong incentive to pace your program acceptance: accepting a program you cannot realistically complete on time will cost you more in reputation penalties than you earn from its funding.
+
+## Mutually exclusive programs
+
+Some programs are mutually exclusive. Accepting one disables the other permanently for that career. For example, accepting **Early Satellites (Light)** disables **Early Satellites (Heavy)**, and vice versa. Read the descriptions carefully before committing — the Heavy variant requires larger payloads but offers significantly higher funding and reputation rewards.
+
+## Program config structure
+
+Programs are defined as `RP0_PROGRAM` nodes in `Programs.cfg`. Here is the structure using real examples:
+
+```cfg
+RP0_PROGRAM
+{
+    name = SuborbRocketDev
+    title = Early Rocket Development
+    description = The first step in developing orbit capable rockets. This program
+        requires progressively developing suborbital rockets with increasing capabilities.
+    objectivesPrettyText = Complete Karman Line, Reach a Suborbital Trajectory & Return
+        (uncrewed), and Downrange Milestone (5000 km) contracts.
+    nominalDurationYears = 6
+    baseFunding = 210000
+    fundingCurve = SlowRampup
+    repDeltaOnCompletePerYearEarly = 45
+    repPenaltyPerYearLate = 45
+    slots = 2
+
+    OBJECTIVES
+    {
+        complete_contract = KarmanLine
+        complete_contract = SuborbitalReturn
+        complete_contract = DownrangeEarly
+        complete_contract = Downrange
+    }
+
+    OPTIONALS
+    {
+        DownrangeSoundingIntermediate = true
+        DistanceSoundingDifficult = true
+    }
+
+    CONFIDENCECOSTS
+    {
+        Normal = 150
+        Fast = 300
+    }
+}
+```
+
+```cfg
+RP0_PROGRAM
+{
+    name = EarlyXPlanes
+    isHSF = true
+    title = X-Plane Research
+    description = This program tasks the space agency with the development of experimental
+        aircraft to test aerodynamic behavior at velocities and altitudes previously
+        unreachable by crewed craft.
+    objectivesPrettyText = Complete X-Planes (Mach 2 Supersonic) and X-Planes (Karman Line) contracts.
+    nominalDurationYears = 9
+    baseFunding = 800000
+    fundingCurve = BimodalBackloaded
+    repDeltaOnCompletePerYearEarly = 130
+    repPenaltyPerYearLate = 130
+    slots = 2
+
+    OBJECTIVES
+    {
+        FACILITY_LEVEL
+        {
+            facility = AstronautComplex
+            level = 2
+        }
+        complete_contract = BreakSoundBarrier
+        complete_contract = XPlanesSupersonicMach2
+        complete_contract = XPlanesStratosphericResearch
+        complete_contract = XPlanesHighAltitude
+        complete_contract = XPlanesHypersonic
+        complete_contract = XPlanesKarman
+    }
+
+    OPTIONALS
+    {
+        XPlanesSupersonicOptionalLow = true
+        XPlanesSupersonicOptionalHigh = true
+        XPlanesHypersonicOptional = true
+        XPlanesSuborbital = true
+    }
+
+    CONFIDENCECOSTS
+    {
+        Normal = 350
+        Fast = 700
+    }
+}
+```
+
+```cfg
+RP0_PROGRAM
+{
+    name = EarlySatellites-Heavy
+    title = Early Satellites (Heavy)
+    requirementsPrettyText = Complete Suborbital Rocket Development program.
+    nominalDurationYears = 5
+    baseFunding = 875000
+    repDeltaOnCompletePerYearEarly = 200
+    repPenaltyPerYearLate = 200
+    slots = 3
+
+    REQUIREMENTS
+    {
+        ANY
+        {
+            complete_program = SuborbRocketDev
+            complete_program = SuborbRocketResearch
+        }
+    }
+
+    OBJECTIVES
+    {
+        complete_contract = FirstSatellite-Heavy
+        ANY
+        {
+            complete_contract = FirstBioSat-Heavy
+            complete_contract = FirstPolarSat-Heavy
+        }
+        complete_contract = FirstScienceSat-Heavy
+    }
+
+    DISABLE
+    {
+        EarlySatellites = true   // disables the Light variant when this is accepted
+    }
+
+    CONFIDENCECOSTS
+    {
+        Normal = 600
+        Fast = 1200
+    }
+}
+```
+
+Key fields:
+
+| Field | Description |
+|---|---|
+| `isHSF` | Marks the program as Human Spaceflight; relevant for crew-related bonuses and categorization |
+| `nominalDurationYears` | Base duration before speed multiplier is applied |
+| `baseFunding` | Total funds paid out over the nominal duration, before the career difficulty funds multiplier |
+| `fundingCurve` | Named curve controlling payout timing |
+| `repDeltaOnCompletePerYearEarly` | Reputation earned per year of early completion |
+| `repPenaltyPerYearLate` | Reputation lost per year past deadline (×1.5 if Fast) |
+| `slots` | Program point cost; must not exceed available Administration Building capacity |
+| `REQUIREMENTS` | Conditions that must be met before the program can be accepted |
+| `OBJECTIVES` | Contracts (and/or facility levels) that must be completed to finish the program |
+| `OPTIONALS` | Contracts whose rep rewards convert to Confidence |
+| `DISABLE` | Programs that are permanently disabled when this program is accepted |
+| `CONFIDENCECOSTS` | Confidence deducted on acceptance for Normal and Fast speeds |
+
+## HSF vs. robotic programs
+
+Programs with `isHSF = true` are Human Spaceflight programs. They require upgraded crew facilities, trained astronauts, and crewed vehicles. Robotic programs (no `isHSF` flag) use uncrewed spacecraft and are generally accessible earlier.
+
+You can typically run one or two robotic programs alongside an HSF program simultaneously, as long as your slot budget permits. Early in a career, a common pattern is to run `SuborbRocketDev` (robotic) and `EarlyXPlanes` (HSF) in parallel — they share some contracts (both require the Karman line) and use different vehicle types, so they complement each other well.
+
+## Program progression overview
+
+Early career programs feed into mid-career programs through the `REQUIREMENTS` system:
+
+- `SuborbRocketDev` or `SuborbRocketResearch` (choose one or both) → `EarlySatellites` (Light or Heavy)
+- `EarlySatellites` → `EarthObservationScience1`, `SkoposCommercialApplications0`, and other second-generation satellite programs
+- Satellite programs → crewed programs (requiring Astronaut Complex upgrades and trained crew)
+- Crewed programs → lunar programs
+
+See [Contracts](/concepts/contracts) for how the contract groups align with each program tier.

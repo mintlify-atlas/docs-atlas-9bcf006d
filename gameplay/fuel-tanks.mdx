@@ -1,0 +1,191 @@
+---
+title: "Fuel tanks"
+description: "How RP-1 manages propellant with Real Fuels — tank types, cryogenic boiloff, balloon tanks, and ullage."
+---
+
+RP-1 uses the **Real Fuels** mod for all propellant management. Every tank on your rocket holds real propellants with accurate densities, costs, and physical properties. Choosing the right tank type and propellant combination for your vehicle is as important as selecting the right engine.
+
+## Procedural tanks
+
+The primary way to build rockets in RP-1 is with procedural parts — tanks whose size you set directly in the editor rather than choosing from a fixed set of components.
+
+In the editor, select a procedural tank and use the Part Action Window (PAW) to set:
+
+- **Diameter** — the outer diameter of the tank in metres.
+- **Length** — the cylindrical section length.
+- **Nose cap / end cap shape** — sphere, cone, fillet cylinder, hollow cylinder, and others, which affect the total volume.
+- **Tank type** — the structural and material design of the tank wall.
+
+After setting the shape, open the **Real Fuels** section of the PAW to assign propellants and their fill fractions.
+
+<Note>
+  Every unique combination of tank type, diameter, and length requires tooling before it can be built. See [Tooling](/gameplay/tooling) for how tooling costs are calculated and how to manage them across a career.
+</Note>
+
+## Tank types
+
+Real Fuels defines a range of tank wall constructions, each with different structural mass fractions, cost, and compatibility with propellants. RP-1 adds tooling definitions for each type. Choose the tank type that matches your historical vehicle design.
+
+<AccordionGroup>
+  <Accordion title="Default (SM-I through SM-IV)">
+    Standard aluminum monocoque construction. SM-I is the baseline (1950s technology). SM-II through SM-IV represent progressively refined aluminum alloys and construction techniques, with higher `finalToolingCostMultiplier` values reflecting the more complex production setup.
+
+    ```cfg
+    TOOLING_DEFINITION
+    {
+        name = SM-I
+        toolingName = Tool Tank
+        untooledMultiplier = 0.02
+        finalToolingCostMultiplier = 1.0
+        costMultiplierDL = 10
+    }
+
+    TOOLING_DEFINITION
+    {
+        name = SM-IV
+        toolingName = Tool Tank
+        untooledMultiplier = 0.02
+        finalToolingCostMultiplier = 2.0
+        costMultiplierDL = 10
+        costReducers = SM-III
+    }
+    ```
+
+    Use for general-purpose stages and service modules. The `costReducers` field means that tooling SM-IV at a diameter where you already have SM-III tooled gives you a discount on the diameter portion of the cost.
+  </Accordion>
+  <Accordion title="Balloon (pressure-stabilized)">
+    Thin-wall steel tanks that rely on internal pressure for structural rigidity. Used on the Atlas family of launch vehicles. Balloon tanks achieve an extremely low structural mass fraction — but they must remain pressurized at all times. If internal pressure drops, the tank collapses.
+
+    Do not drain a balloon tank completely before the next stage ignites, and be careful with tank staging sequences. In Real Fuels, the tank type is labeled as the Balloon construction. Use this type when modeling Atlas, Centaur, or similar pressure-stabilized vehicles.
+  </Accordion>
+  <Accordion title="Isogrid (Tank-Iso-*)">
+    Machined aluminum with a triangular grid pattern milled into the wall for stiffness. Higher structural mass fraction than balloon but structurally self-supporting. Used on later American launch vehicles. Several alloy variants exist: Al, Al-HP (high-pressure), AlCu, AlLi (aluminum-lithium).
+
+    ```cfg
+    TOOLING_DEFINITION
+    {
+        name = Tank-Iso-AlLi
+        title = Al-Li Isogrid Tank
+        toolingName = Tool Tank
+        untooledMultiplier = 0.08
+        finalToolingCostMultiplier = 0.75
+        costMultiplierDL = 8
+    }
+    ```
+  </Accordion>
+  <Accordion title="Stringer (Tank-Sep-*)">
+    Conventional skin-and-stringer construction where longitudinal stringers carry axial loads and a thin skin carries hoop stress. Used across most 1950s–1970s rockets. Also available in steel, aluminum, aluminum-copper (AlCu), aluminum-lithium (AlLi), and stir-welded (Stir) variants. HP (high-pressure) variants support pressurized applications.
+  </Accordion>
+  <Accordion title="Fuselage">
+    Structural fuselage sections not intended as primary propellant tanks, but which can carry small quantities of storable propellant. Used for interstage sections and service modules that need a small amount of pressurization gas or monopropellant.
+  </Accordion>
+</AccordionGroup>
+
+## Cryogenic vs. storable propellants
+
+Propellants in Real Fuels are divided into two broad categories based on their storage requirements.
+
+### Storable propellants
+
+Storable propellants remain liquid at ambient temperature and pressure. They can sit in a tank indefinitely without active thermal management. Common storable propellants in RP-1:
+
+| Propellant | Notes |
+|---|---|
+| RP-1 / Kerosene | Rocket-grade kerosene, used in most American kerolox engines. |
+| UDMH | Unsymmetrical dimethylhydrazine, used in hypergolic upper stages. |
+| Hydrazine / Aerozine50 | Common hypergolic fuels for thrusters and upper stages. |
+| NTO | Nitrogen tetroxide oxidizer, paired with UDMH and Aerozine. |
+
+Resource costs are set from 1965 US dollar equivalents based on historical Defense Logistics Agency pricing. For example, RP-1 costs `0.0007160` funds per unit.
+
+### Cryogenic propellants
+
+Cryogenic propellants must be kept at very low temperatures. They boil off over time if insulation is insufficient, and they cannot be loaded long in advance of launch. Common cryogenic propellants:
+
+| Propellant | Boiling point | Notes |
+|---|---|---|
+| Liquid Oxygen (LOX) | −183 °C | Oxidizer for kerolox and hydrolox engines. |
+| Liquid Hydrogen (LH₂) | −253 °C | Hydrolox fuel; extreme boiloff rate, lightest propellant. |
+| Liquid Methane | −161 °C | Methalox fuel for advanced concepts. |
+
+<Warning>
+  Cryogenic propellants boil off during long coast phases. A mission with a multi-hour coasting arc may lose significant LH₂ before the second burn. Plan your mission profile and insulation level accordingly, and load cryogens as late as possible before launch.
+</Warning>
+
+## Insulation and boiloff
+
+Real Fuels models boiloff as a function of the propellant type and the tank's insulation level. Higher insulation levels reduce the boiloff rate but add mass. For missions with short coast times (a few minutes for a direct-ascent upper stage), minimal insulation is acceptable. For a translunar injection burn after a multi-orbit coast, you need active insulation or a propellant budget for boiloff losses.
+
+## Balloon tank considerations
+
+Balloon tanks deserve special attention because of their structural dependency on internal pressure:
+
+<Warning>
+  A balloon tank that loses pressurization loses structural integrity. Never design a staging sequence where a balloon tank is emptied and then subjected to aerodynamic or thrust loads without pressurization. In flight, maintain ullage pressure or use a pressurization gas (typically Helium or Nitrogen) to keep the tank rigid.
+</Warning>
+
+The Atlas rocket solved this by keeping the booster engines burning until nearly empty, then igniting the sustainer engine before jettisoning the booster section — the tank always had pressure. Model your Atlas-derived designs with the same care.
+
+## Ullage and engine ignition
+
+Some engines require **ullage** — a small settling burn to push propellant to the bottom of the tank — before the main engine can ignite in microgravity. In Real Fuels, engines with `pressureFed = false` and an ignition sequence may require positive acceleration to settle the propellant.
+
+Common solutions:
+- Small solid ullage motors (historically used on Saturn upper stages).
+- Continuous thrust from a lower stage until the upper stage ignites (hot staging).
+- RCS thrusters fired forward to settle propellant before coast-phase ignition.
+
+<Tip>
+  When modeling a hydrolox upper stage like the S-IVB or Centaur, plan for both ullage and boiloff. The combination of a long coast and cryogenic propellants is the most demanding scenario for propellant management.
+</Tip>
+
+## Assigning propellants in the editor
+
+<Steps>
+  <Step title="Place and size the tank">
+    Add a procedural tank to your rocket and set the diameter, length, and cap shapes.
+  </Step>
+  <Step title="Select the tank type">
+    In the Real Fuels section of the PAW, select the tank type that matches your design intent (e.g., Balloon for Atlas, Default for a generic stage).
+  </Step>
+  <Step title="Add propellant resources">
+    Click the resource buttons to add propellants. Set each propellant's fill fraction (percentage of max capacity to load). For bipropellant engines, set both the fuel and oxidizer to their correct mixture ratio volumes.
+  </Step>
+  <Step title="Tool the tank">
+    If this diameter/length/type combination is new, purchase tooling from the PAW before finalizing the design. See [Tooling](/gameplay/tooling).
+  </Step>
+</Steps>
+
+## Matching tank type to historical design
+
+Choosing the correct tank type is not just cosmetic — it affects your structural mass fraction, tooling costs, and cost reducers.
+
+| Vehicle | Tank type |
+|---|---|
+| V-2 / early missiles | SM-I (alcohol tank) or stringer steel |
+| Atlas | Balloon (steel, pressure-stabilized) |
+| Titan II | Stringer aluminum |
+| Saturn V (S-IC) | Stringer AlCu |
+| Saturn V (S-II / S-IVB) | Isogrid AlCu |
+| Space Shuttle External Tank | Isogrid / stringer Al-Li |
+
+<Tip>
+  Use the correct tank type for historical vehicles not just for realism, but because cost reducers are set up to chain across related types. Tooling a steel stringer tank at a given diameter reduces the cost when you later tool an aluminum stringer tank at the same diameter.
+</Tip>
+
+## Related systems
+
+<CardGroup cols={2}>
+  <Card title="Tooling" icon="wrench" href="/gameplay/tooling">
+    Every tank type × diameter × length combination requires tooling before construction.
+  </Card>
+  <Card title="Entry costs" icon="receipt" href="/gameplay/entry-costs">
+    Tank parts must be unlocked in the tech tree before you can use them.
+  </Card>
+  <Card title="Construction" icon="hammer" href="/gameplay/construction">
+    Build time is affected by tank size and whether the configuration has been tooled.
+  </Card>
+  <Card title="Test Flight" icon="vial" href="/gameplay/test-flight">
+    Engine reliability interacts with propellant type choices and staging design.
+  </Card>
+</CardGroup>

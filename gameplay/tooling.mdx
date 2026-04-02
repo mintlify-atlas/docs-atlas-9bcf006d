@@ -1,0 +1,164 @@
+---
+title: "Tooling"
+description: "How RP-1 simulates the real-world cost of setting up a production line for a new part configuration."
+---
+
+Tooling represents the one-time manufacturing setup cost you pay whenever you build a part in a configuration that has never been manufactured before. In the real world, machining a new tank diameter or length requires custom jigs, fixtures, and tooling dies — RP-1 models this with a funds cost that you pay the first time you build any new size combination.
+
+Once you have paid the tooling cost for a given configuration, every subsequent build of that same size is cheaper: the production line is already set up and the tooling cost is not charged again.
+
+## How tooling works
+
+<Steps>
+  <Step title="Design a part in the editor">
+    Place a procedural tank, fairing, or other toolable part on your rocket and set its dimensions. The Part Action Window (PAW) shows a **Tool Item** button if the current configuration has not been tooled yet.
+  </Step>
+  <Step title="Check the tooling cost">
+    Click **Tool Item** to see the tooling cost for the current diameter and length. The popup shows the total cost and how much of that will be covered by available unlock credit.
+  </Step>
+  <Step title="Purchase tooling">
+    Confirm the purchase. The tooling record is saved to the `ToolingDatabase` and persists for the rest of your career. The **Tool Item** button changes to **Tooled**.
+  </Step>
+  <Step title="Build the same size again for free">
+    Any future build that uses the same tank type and diameter/length combination (within a 4% size tolerance) skips the tooling cost entirely.
+  </Step>
+</Steps>
+
+<Note>
+  Tooling is checked with a ±4% size tolerance (`toolingMargin = 0.04`). A 3.05 m tank counts as the same tooling as a 3.0 m tank. Anything outside that window is treated as a new, untooled configuration.
+</Note>
+
+## Tooling types
+
+RP-1 applies tooling to several different part categories, each tracked separately in the `ToolingDatabase`.
+
+<AccordionGroup>
+  <Accordion title="Procedural fuel tanks (ModuleToolingPTank)">
+    Procedural tanks use `ModuleToolingPTank`, which reads the tank type directly from the Real Fuels `ModuleFuelTanks` module. This means a 3 m × 6 m `SM-I` (default aluminum) tank and a 3 m × 6 m `Balloon` tank have **separate** tooling records — changing the tank type resets your tooling even if the diameter and length are identical.
+
+    Supported procedural part backends include `ProceduralPart` and `ModuleROTank`. The module automatically detects cone, hollow, and truss shapes and adjusts the effective diameter/length accordingly.
+  </Accordion>
+  <Accordion title="Fixed diameter+length parts (ModuleToolingDiamLen)">
+    Stock or semi-procedural parts with fixed dimensions use `ModuleToolingDiamLen`. You configure `partDiameter` and `partLength` directly in the module definition. Examples include crew tubes and station part adapters from Station Parts Expansion Redux.
+
+    ```cfg
+    MODULE
+    {
+        name = ModuleToolingDiamLen
+        toolingName = Tool Crew Tube
+        toolingType = CrewTube
+        untooledMultiplier = 0.1
+        finalToolingCostMultiplier = 3
+        partDiameter = 2.25
+        partLength = 6.7
+    }
+    ```
+  </Accordion>
+  <Accordion title="Procedural fairings">
+    Fairing sides use `ModuleToolingPFSide`, which tracks tooling by diameter and height. Payload fairings (with a decoupler) and interstage fairings (without) are tracked under separate tooling types (`PayloadFairing` vs. `Stringers`). Hinged fairings have their own type as well (`HingedFairing`).
+  </Accordion>
+  <Accordion title="Thrust structures and other generic parts">
+    Fairing plates, thrust structures, and other base parts use `ModuleToolingGeneric` with a single diameter dimension. The tooling type for these is `StructuralBase`.
+  </Accordion>
+</AccordionGroup>
+
+## Cost formula
+
+The tooling cost is computed from two components that reflect the real cost of machining and production setup:
+
+**Diameter tooling cost** (paid once per diameter, shared across lengths):
+
+```
+diameterCost = d² × 3000 + d × 6000 + 250
+```
+
+**Length tooling cost** (paid each time you need a new length at that diameter):
+
+```
+lengthCost = d² × 250 + d × 1000 + l × 100 + 50
+```
+
+The total tooling cost is `(lengthCost + reductionFactor × diameterCost) × finalToolingCostMultiplier`.
+
+If you have already tooled another tank type at the same diameter and length, the `costReducers` field can reduce or eliminate the diameter portion of the cost. For example, `SM-II` lists `SM-I` as a cost reducer: if you have already tooled an `SM-I` tank at that diameter/length, you pay a reduced diameter cost when tooling `SM-II`.
+
+The `finalToolingCostMultiplier` scales the entire result and varies by tank type. High-performance or exotic materials cost more to set up.
+
+### Real tank tooling definitions
+
+These are the tooling definitions from `ToolingDefinitions.cfg` for Real Fuels tank types:
+
+```cfg
+TOOLING_DEFINITION
+{
+    name = SM-I
+    toolingName = Tool Tank
+    untooledMultiplier = 0.02
+    finalToolingCostMultiplier = 1.0
+    costMultiplierDL = 10
+}
+
+TOOLING_DEFINITION
+{
+    name = SM-II
+    toolingName = Tool Tank
+    untooledMultiplier = 0.02
+    finalToolingCostMultiplier = 1.5
+    costMultiplierDL = 10
+    costReducers = SM-I    // discount if SM-I already tooled at same size
+}
+
+TOOLING_DEFINITION
+{
+    name = Tank-Sep-Steel
+    title = Steel Fuselage
+    toolingName = Tool Tank
+    untooledMultiplier = 0.05
+    finalToolingCostMultiplier = 0.3
+    costMultiplierDL = 3
+    costReducers = Tank-Sep-Steel-HP:0.25
+}
+```
+
+The `untooledMultiplier` field determines how much extra you pay on the **part cost** (not the tooling cost) while a part is untooled. An `untooledMultiplier` of `0.02` means an untooled tank adds 2% of its base cost as a penalty on every build until you tool it.
+
+## The ToolingDatabase
+
+The `ToolingDatabase` stores all purchased tooling entries as a dictionary keyed by tooling type, then sorted by diameter, then by length. Entries persist across all vessels and launches in your career save.
+
+When you query whether a part is tooled, the database performs a binary search for diameter and length values that fall within the ±4% epsilon margin. A result of `0` means untooled; a positive integer indicates the tooling level (1 = diameter tooled, 2 = diameter + length tooled).
+
+<Warning>
+  Changing a tank's **diameter** always creates a new tooling record. Changing only the **length** at an already-tooled diameter requires only the cheaper length tooling cost, not the full diameter cost. Plan your rocket diameters carefully before committing funds to tooling.
+</Warning>
+
+## Practical tips
+
+<Tip>
+  Tool your most-used tank sizes early in the career. A standard first stage diameter (e.g., 1.52 m for early missiles, 3.05 m for Atlas-derived designs) will appear in dozens of vehicles. Paying the tooling cost once amortizes quickly.
+</Tip>
+
+<Tip>
+  If you are building a vehicle that uses the same airframe diameter as a previous design, reuse that diameter exactly. Even a small change outside the 4% tolerance window forces you to pay tooling again.
+</Tip>
+
+<Note>
+  Tooling costs are separate from entry costs. Entry costs unlock the part itself from the tech tree; tooling costs apply on top of that whenever you manufacture a new dimensional configuration. See [Entry costs](/gameplay/entry-costs) for details.
+</Note>
+
+## Related systems
+
+<CardGroup cols={2}>
+  <Card title="Fuel tanks" icon="gas-pump" href="/gameplay/fuel-tanks">
+    Tank types and their real-fuel properties — each type has its own tooling record.
+  </Card>
+  <Card title="Construction" icon="hammer" href="/gameplay/construction">
+    How parts are built in the VAB/SPH and how tooling interacts with build times.
+  </Card>
+  <Card title="Entry costs" icon="receipt" href="/gameplay/entry-costs">
+    The one-time unlock cost for parts in the tech tree, separate from tooling.
+  </Card>
+  <Card title="Avionics" icon="microchip" href="/gameplay/avionics">
+    Procedural avionics also have their own tooling cost tracked separately.
+  </Card>
+</CardGroup>

@@ -1,0 +1,103 @@
+---
+title: "Maintenance"
+description: "RP-1 charges recurring upkeep costs for every facility, launch complex, and astronaut. Learn what drives these costs and how to manage them."
+---
+
+Every part of your space program generates a monthly bill. `MaintenanceHandler` — a persistent `ScenarioModule` that runs in the Editor, Flight, Space Center, and Tracking Station scenes — calculates and deducts these costs on a rolling basis, updating approximately every in-game hour (`UpdateInterval = 3600` seconds).
+
+Maintenance is entirely separate from one-time expenses such as tooling costs, part unlock fees, and facility upgrade purchases. You pay maintenance whether or not you are actively building or flying anything.
+
+## What maintenance covers
+
+### Facility upkeep
+
+The Administration Building, Astronaut Complex, Mission Control, and Tracking Station each carry a daily upkeep cost that scales with their current upgrade level. These costs are tracked in `MaintenanceHandler.FacilityMaintenanceCosts` and summed into `FacilityUpkeepPerDay`.
+
+The VAB and SPH buildings themselves do not carry a separate facility upkeep line — their costs are folded into Launch Complex maintenance (see below).
+
+### Launch Complex costs
+
+Every Launch Complex you construct generates a daily maintenance charge stored in `LCsCostPerDay`. The charge is calculated from the complex's construction cost using the `lcCostMultiplier` (set to `2` in `SpaceCenterSettings.cfg`) and a cost offset curve (`hangarCostForMaintenanceOffset = 240000`, `hangarCostForMaintenanceMin = 20000`).
+
+Launch Complexes that are deactivated (marked non-operational) still incur a maintenance charge, but at a reduced rate. Demolishing a complex removes its cost entirely.
+
+### Engineer and researcher salaries
+
+Engineers assigned to Launch Complexes and researchers employed in the R&D pool both receive salaries:
+
+- **Engineer salary:** 500 funds/year per engineer (`salaryEngineers = 500`). Engineers sitting idle between builds receive 25% of their normal salary (`EngineerIdleSalaryMult = 0.25`). If you rush a build, the rush multiplier applies (`RushSalaryMult = 2`).
+- **Researcher salary:** 750 funds/year per researcher (`salaryResearchers = 750`), with discounts at scale. Once you employ 100+ researchers, their effective salary multiplier drops — reaching 0.1× (90% discount) at 9,999,999+ researchers.
+
+Integration engineer salaries are tracked per-complex in `MaintenanceHandler.IntegrationSalaries` and contributed to `IntegrationSalaryPerDay`.
+
+### Astronaut upkeep
+
+Each astronaut on your roster costs funds every year based on the Astronaut Complex facility level:
+
+| Astronaut Complex Level | Yearly Upkeep per Astronaut |
+|-------------------------|----------------------------|
+| 1 | 2,500 funds |
+| 2 | 3,000 funds |
+| 3 | 4,000 funds |
+| 4 | 6,000 funds |
+| 5 | 8,000 funds |
+
+Astronauts who are currently inactive receive 50% of their normal upkeep (`nautInactiveMult = 0.5`). Astronauts in flight are charged an additional 100 funds/day (`nautInFlightDailyRate = 100`) on top of their base rate.
+
+Training adds further upkeep costs per trained discipline:
+
+| Training Type | Additional Yearly Upkeep |
+|---------------|--------------------------|
+| Suborbital | 5,000 funds |
+| Orbital | 7,500 funds |
+| EVA | 5,000 funds |
+
+Training facility costs per level also scale with Astronaut Complex level, from 3,650 funds/year at Level 1 up to 25,000 funds/year at Level 5 (`nautTrainingCostPerFacLevel`).
+
+## Government subsidy
+
+RP-1 provides a baseline government subsidy that partially offsets your maintenance bill. The subsidy is calculated by `MaintenanceHandler.FillSubsidyDetails` and depends on two factors:
+
+1. **Time elapsed** since the campaign start. The subsidy grows from 25,000 funds/year in 1951 to 600,000 funds/year by 1967 and beyond (`subsidyCurve` in `SpaceCenterSettings.cfg`).
+2. **Your current reputation.** Higher reputation earns a multiplier up to 2× the base subsidy (`subsidyMultiplierForMax = 2`), with 100 reputation needed per additional unit of subsidy (`repToSubsidyConversion = 100`).
+
+Reputation decays slowly over time (`repPortionLostPerDay = 0.0004448536023` per day, ≈ 0.044%/day), which causes your subsidy ceiling to drift downward if you go long periods without contract completions.
+
+## Consequences of not paying
+
+If your funds balance cannot cover the maintenance deduction, RP-1 fires the `OnRP0MaintenanceChanged` event and applies the shortfall as a reputation penalty. Sustained inability to pay maintenance erodes your reputation and, in turn, reduces your subsidy — creating a compounding budget spiral that is difficult to escape.
+
+## Reducing your maintenance bill
+
+<Tip>
+Before accepting a new program or constructing a new launch complex, open the Maintenance tab in the KCT window and check your projected daily upkeep. Comparing that number against your expected subsidy and contract income tells you immediately whether the program is financially viable.
+</Tip>
+
+Practical ways to lower ongoing costs:
+
+- **Deactivate unused Launch Complexes.** A non-operational complex costs less than a fully staffed one. If you have a complex sized for a rocket program that has ended, deactivate it rather than leaving it fully staffed and running.
+- **Dismiss surplus astronauts.** Each astronaut on your roster adds thousands of funds per year in base upkeep, plus training surcharges. Keep your roster sized to your active flight manifest.
+- **Reduce your researcher headcount.** Researchers are charged daily. If you have completed your current round of tech node research and have no active research projects queued, you can reduce the number of researchers to lower the salary line.
+- **Right-size your Launch Complexes.** Larger complexes cost more to maintain. Build to the size your current vehicles require — you can always construct an additional, larger complex when a heavier program demands it.
+- **Earn reputation.** A higher reputation score increases your government subsidy, effectively offsetting a larger portion of your upkeep with no direct cost.
+
+<Note>
+Maintenance costs are not the same as tooling costs or construction costs. Tooling is a one-time charge for locking in part dimensions (see [Tooling](/gameplay/tooling)). Construction costs cover facility upgrades and LC builds. Maintenance is the recurring operational expense that runs continuously regardless of what else you are doing.
+</Note>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Facilities" icon="building" href="/gameplay/facilities">
+    Learn how facility upgrade costs and levels affect your upkeep charges.
+  </Card>
+  <Card title="Crew Training" icon="graduation-cap" href="/gameplay/crew-training">
+    Understand how training disciplines add to per-astronaut maintenance costs.
+  </Card>
+  <Card title="Leaders" icon="star" href="/gameplay/leaders">
+    Some leaders reduce salary costs or improve your subsidy efficiency.
+  </Card>
+  <Card title="Programs" icon="list-check" href="/concepts/programs">
+    Program funding is a primary source of income to offset maintenance.
+  </Card>
+</CardGroup>

@@ -1,0 +1,113 @@
+---
+title: "Facilities"
+description: "How RP-1 overhauls KSP's facility upgrade system with tech-tree gates, launch complexes, and per-facility cost scaling."
+---
+
+RP-1 replaces Kerbal Space Program's simple three-level facility upgrade model with a deeper system that ties upgrades to tech tree research, charges realistic construction costs, and introduces Launch Complexes as a first-class concept managed by the Space Center Management (KCT) subsystem.
+
+## How facility upgrades work
+
+In stock KSP, facilities upgrade through up to three levels and are gated only by funds. RP-1 changes this in two important ways:
+
+1. **Tech tree gating.** Each upgrade level requires a specific tech tree node to be researched before you can purchase it. The node requirements are defined in `TechFacilityUpgrades.cfg` and `CustomBarnKit.cfg`. For example, upgrading the Tracking Station to Level 2 requires `lunarRangeComms`, Level 3 requires `digitalComms`, and so on up to Level 11 requiring nodes deep in the communications tree.
+
+2. **Funds cost.** Once a tech requirement is met, you purchase the upgrade with funds. Costs scale with facility level and are controlled by `facilityLevelCostMult` and `facilityLevelCostPow` in `SpaceCenterSettings.cfg`.
+
+<Note>
+Facility upgrade costs are a one-time capital expense. They are entirely separate from the ongoing monthly maintenance costs charged by `MaintenanceHandler`. Budget for both when planning an expansion.
+</Note>
+
+To upgrade a facility, return to the KSC view, click the building you want to upgrade, and select the upgrade option from the menu that appears. If the tech requirement has not been met, the option will be unavailable.
+
+## Major facilities
+
+<CardGroup cols={2}>
+  <Card title="Vehicle Assembly Building" icon="rocket">
+    The VAB's visual level is cosmetic in RP-1 — actual build capability is controlled by your Launch Complexes. The VAB still governs action group availability, but `CustomBarnKit.cfg` sets `partCountLimit = -1` at all levels, removing the stock part count cap entirely.
+  </Card>
+  <Card title="Astronaut Complex" icon="user-astronaut">
+    Has five upgrade levels. Higher levels unlock EVA capability (Level 4), EVA clamber and flag planting (Level 5), and larger active crew limits (4 → 8 → 20 → unlimited). Upgrade costs: 60,000 / 30,000 / 150,000 / 300,000 / 1,000,000 funds. Crew facility level also determines the base yearly upkeep per astronaut, rising from 2,500 to 8,000 funds/year per naut.
+  </Card>
+  <Card title="Mission Control" icon="satellite-dish">
+    Five levels controlling active contract limits (3 → 5 → 7 → 10 → unlimited) and flight planning capability. Level 2 unlocks flight planning. Upgrade costs: 25,000 / 60,000 / 120,000 / 200,000 / 300,000 funds.
+  </Card>
+  <Card title="Tracking Station" icon="tower-broadcast">
+    Eleven upgrade levels (Levels 1–11) with substantial DSN range increases at each step. Tech requirements span from `lunarRangeComms` (Level 2) through `modernComms` (Level 11). DSN range values are configured in `CustomBarnKit.cfg` and scale from 4.2×10¹¹ m (Level 1) to 8.99×10¹⁴ m (Levels 10–11). Tracked object limits rise from 1 at Level 2 to unlimited at Level 10.
+  </Card>
+  <Card title="Administration Building" icon="building-columns">
+    Nine levels controlling how many active strategies (programs and leaders) you can run simultaneously — from 5 at Level 1 up to 13 at Level 9. Upgrade costs: 25,000 / 40,000 / 140,000 / 250,000 / 400,000 / 500,000 / 500,000 / 500,000 / 500,000 funds.
+  </Card>
+  <Card title="Research & Development" icon="flask">
+    Three visual levels, but `dataToScienceRatio` and `scienceCostLimit` are both uncapped at all levels. Fuel transfer is unlocked from Level 1. Research capability is instead tied to the number of Researchers you employ.
+  </Card>
+</CardGroup>
+
+## Tracking Station tech requirements
+
+The table below shows which tech node must be researched before each Tracking Station upgrade becomes purchasable:
+
+| Level | Tech Node Required | Key Capability |
+|-------|--------------------|----------------|
+| 2 | `lunarRangeComms` | Patched conics, DSN range 8.4×10¹¹ m |
+| 3 | `digitalComms` | Digital encoding, relay capability unlocked |
+| 4 | `interplanetaryComms` | Inner solar system range, 1.3×10¹² m |
+| 5 | `improvedComms` | 4.3×10¹² m, outer planets reachable |
+| 6 | `advancedComms` | 1.4×10¹³ m |
+| 7 | `deepSpaceComms` | 4.1×10¹³ m |
+| 8 | `highDataRateComms` | 1.1×10¹⁴ m |
+| 9 | `massiveScaleComms` | 3.7×10¹⁴ m, space object discovery unlocked |
+| 10 | `efficientComms` | 5.1×10¹⁴ m, unlimited tracked objects |
+| 11 | `modernComms` | 8.99×10¹⁴ m (maximum range) |
+
+## Launch Complexes
+
+RP-1 introduces **Launch Complexes** as the primary mechanism for building and launching vehicles, implemented in `SpaceCenterManagement.cs` and the `LaunchComplex` / `LCData` C# classes.
+
+Each Launch Complex is a separate facility with:
+
+- **A type** — either `Pad` (vertical rocket launch) or `Hangar` (horizontal / spaceplane).
+- **A maximum vessel mass** (`massMax`). Vessels heavier than this limit cannot be built or rolled out at that complex. You can upgrade a complex's mass limit within a range of 50%–200% of its original construction mass.
+- **A maximum vessel size** (`sizeMax`) as an XYZ bounding box in metres.
+- **A human-rated flag** controlling whether crewed missions are permitted.
+- **Its own build queue.** Each complex manages its own list of vessels under construction (`BuildList`), completed vessels in storage (`Warehouse`), and rollout/reconditioning operations (`Recon_Rollout`).
+- **An engineer headcount.** The maximum number of engineers you can assign scales with vessel mass: `MaxEngineers = ceil(massMax^0.75 × 10)`, times 1.5 for human-rated complexes.
+
+You start the game with a single Hangar complex (40 m × 10 m × 40 m, unlimited mass). You construct additional Pad complexes through the KCT interface, specifying the desired mass and size envelope at construction time.
+
+### Constructing and modifying a Launch Complex
+
+<Steps>
+  <Step title="Open the KCT build menu">
+    Click the KCT toolbar button from the Space Center or Editor scene to open the Space Center Management window.
+  </Step>
+  <Step title="Select 'New Launch Complex'">
+    Choose the complex type (Pad or Hangar), set the maximum vessel mass, dimensions, and whether it should be human-rated.
+  </Step>
+  <Step title="Pay the construction cost and wait">
+    Complex construction is queued as an `LCConstructionProject`. Construction time depends on the requested size and complexity. Engineers assigned to the project accelerate it.
+  </Step>
+  <Step title="Assign engineers and activate">
+    Once complete, assign engineers to the complex and mark it operational. An inoperational complex still accrues a reduced maintenance cost.
+  </Step>
+</Steps>
+
+<Note>
+Plan your Launch Complex sizes around your near-term program objectives. Building a complex sized for a heavy lunar vehicle early in the program means paying maintenance on an expensive facility for years before you have hardware to fill it. A small complex built for early sounding rockets costs far less to maintain.
+</Note>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Maintenance" icon="wrench" href="/gameplay/maintenance">
+    Understand the ongoing upkeep costs every facility and Launch Complex generates.
+  </Card>
+  <Card title="Construction and Build Times" icon="clock" href="/gameplay/construction">
+    Learn how vessel build queues, rollout, and engineer assignment work inside each Launch Complex.
+  </Card>
+  <Card title="Tech Tree" icon="diagram-project" href="/concepts/tech-tree">
+    See how tech node research gates facility upgrades and build-rate improvements.
+  </Card>
+  <Card title="Programs" icon="list-check" href="/concepts/programs">
+    Learn how program funding interacts with facility costs and construction budgets.
+  </Card>
+</CardGroup>

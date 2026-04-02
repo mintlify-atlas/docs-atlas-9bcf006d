@@ -1,0 +1,240 @@
+---
+title: "Leaders"
+description: "Leaders are historical figures who fill department roles in the Administration Building, granting powerful bonuses at the cost of tradeoffs elsewhere."
+---
+
+RP-1 replaces KSP's stock Administration Building strategies with a **Leaders** system built on top of the game's `Strategies` framework. Every leader is a historical aerospace figure — engineers, flight directors, scientists, administrators, and contractors — whose real-world strengths and blind spots are modeled as in-game currency and rate modifiers.
+
+The system is implemented in `StrategyRP0` (which extends `Strategy`) and `StrategyConfigRP0` (which extends `StrategyConfig`). Currency modifier effects run through `CurrencyModifierQueryRP0`, which intercepts every transaction in the game and applies the relevant leader bonuses or penalties before funds, reputation, science, or confidence are actually transferred.
+
+## Departments
+
+Leaders are organized into departments that correspond to slots in the Administration Building. Each department has its own pool of candidates:
+
+| Department | Focus |
+|------------|-------|
+| Administration | Program-level bonuses: salaries, funding, confidence, reputation |
+| Engineering | Build rates, research rates for specific engine or vehicle types |
+| Flight Director | Launch complex costs, rollout rates, crewed mission bonuses |
+| Scientists | Science transmission rates, research efficiency |
+| Contractors | Company-specific hardware bonuses, often appearing in two departments |
+| Subcontractors | Supporting bonuses for propellant types, specific components |
+
+## Hiring and removing leaders
+
+### Requirements to hire
+
+Each leader has both **setup costs** and **setup requirements** defined in `StrategyConfigRP0.SetupCosts` and `SetupCosts.SetupRequirements`. Costs are spent on activation; requirements must be met but are not consumed. A leader also becomes available only when its `REQUIREMENTS` block is satisfied — typically completing a contract or researching a tech node.
+
+For example, the Administration and Flight Director leaders all require you to have completed the `KarmanLine` contract. Engineering leaders become available once you research `basicRocketryRP0`. Flight director leaders like Vladimir Barmin require either three crewed altitude records or the `crewSurvivability` tech node.
+
+### Appointment and removal
+
+```cfg
+// Example: Vladimir Chelomey (Administration)
+STRATEGY
+{
+    name = leaderChelomeyAdmin
+    department = Administration
+    minDuration = 2592000       // 30 days minimum tenure
+    maxDuration = 0             // no maximum — leader serves indefinitely
+    removePenaltyDuration = 315576000  // 10 years before free removal
+    reactivateCooldown = 31557600      // 1 year cooldown after removal
+
+    REQUIREMENTS
+    {
+        complete_contract = KarmanLine
+    }
+    ...
+}
+```
+
+Removing a leader before their `removePenaltyDuration` has elapsed costs funds (the deactivation cost checked by `StrategyRP0.CanDeactivate`). After that duration — typically 10 years — removal is free. Once removed, a leader enters a cooldown period (`reactivateCooldown`) before they can be re-hired. Most leaders are also flagged `removeOnDeactivate = True`, meaning they disappear from the available list when fired and cannot be immediately re-hired.
+
+<Note>
+You can only fill one leader slot per department. The Administration Building level controls the total number of active strategies (including programs), from 5 at Level 1 to 13 at Level 9. Plan your department slots accordingly — you may need to choose between a leader and an active program.
+</Note>
+
+## How leader effects work
+
+Leader effects are declared as `EFFECT` blocks inside each `STRATEGY` definition. RP-1 supports several effect types:
+
+### CurrencyModifier
+
+Applies a multiplier to a specific currency (`Funds`, `Reputation`, `Science`, `Confidence`, `Rate`, `Time`) for a given set of transaction reasons. The `flipPositive` flag inverts the sign of positive transactions — used so that a multiplier below 1.0 reduces a cost rather than a reward.
+
+```cfg
+EFFECT
+{
+    name = CurrencyModifier
+    effectTitle = Excellent Administrator
+    currency = Funds
+    effectDescription = for salary costs
+    flipPositive = true      // reduces costs, not rewards
+    multiplier = 0.9         // 10% salary discount
+    transactionReasons
+    {
+        item = Salary
+    }
+}
+```
+
+### ResearchRateModifier
+
+Multiplies the research rate for specific tech tree node types. Node types include `RocketEngines`, `Hydrolox`, `Staged`, `Solid`, `Command`, `LifeSupport`, `Materials`, `Science`, `Power`, `Comms`, and others.
+
+```cfg
+EFFECT
+{
+    name = ResearchRateModifier
+    effectTitle = Engine Design Genius
+    multiplier = 1.1        // +10% research rate
+    effectDescription = early and orbital rocket engines
+    nodeTypes
+    {
+        typeNode = RocketEngines
+    }
+}
+```
+
+### IntegrationRateModifier
+
+Modifies vessel build (integration) rates, either for the entire vessel or for specific parts. The `appliesToVessel = true` mode checks whether the vessel contains certain tags or propellant types above a threshold; `appliesToParts = true` checks individual parts.
+
+```cfg
+EFFECT
+{
+    name = IntegrationRateModifier
+    effectTitle = Put the First Person in Space
+    effectDescription = human-rated vehicles
+    multiplier = 1.05
+    appliesToVessel = true
+    tags
+    {
+        item = HumanRated
+    }
+}
+```
+
+## Example leaders
+
+### Administration department
+
+<Accordion title="Sergei Korolev">
+  **Effects:**
+  - Funds: ×0.9 on salary costs (10% salary reduction)
+  - Reputation: ×1.05 from contract rewards
+  - Science: ×0.925 from transmission and vessel recovery
+
+  **Requirements:** Complete the Karman Line contract.
+
+  Korolev rewards efficient operations with a salary discount and a reputation bonus on contracts, but his Soviet-era science-is-secondary philosophy reduces science income. A good early-game choice if your budget is tight.
+</Accordion>
+
+<Accordion title="Wernher von Braun (Administration)">
+  **Effects:**
+  - Funds: ×0.9 on staff hiring costs
+  - Funds: ×0.85 on launch complex construction costs
+  - Confidence: ×0.95 from contract rewards
+
+  **Requirements:** Complete the Karman Line contract.
+
+  Von Braun substantially reduces launch complex construction costs and hiring costs, making him valuable when you are expanding your infrastructure. The confidence penalty from contracts is the historical tradeoff.
+</Accordion>
+
+<Accordion title="Satish Dhawan">
+  **Effects:**
+  - Science: ×1.15 from transmission
+  - Reputation: ×0.85 on daily reputation decay (slower decay)
+  - Funds: ×0.95 from program funding
+
+  **Requirements:** Complete the Karman Line contract.
+
+  Dhawan is the passive-income leader: he slows reputation decay and boosts science from transmissions, at the cost of slightly lower program funding. Ideal if you run science-heavy programs.
+</Accordion>
+
+<Accordion title="Milton Rosen">
+  **Effects:**
+  - Rate: ×1.075 on all technology research
+  - Confidence: ×1.10 from science transmission
+  - Time: ×0.8 on program deadlines (20% shorter deadlines)
+  - Funds: ×0.8 on program funding (shorter programs pay less in total)
+
+  **Requirements:** Complete the Karman Line contract.
+
+  Rosen accelerates research and rewards science, but compresses program deadlines and reduces total program payout. Take him when you are confident in your research pace and do not need maximum contract value.
+</Accordion>
+
+### Engineering department
+
+<Accordion title="Valentin Glushko">
+  **Effects:**
+  - Research rate: ×1.1 for `RocketEngines` and `Staged` node types
+  - Research rate: ×0.85 for `Hydrolox` nodes
+
+  **Requirements:** Research `basicRocketryRP0`.
+
+  Glushko is the premier early-game engine researcher, boosting conventional and staged engine development. His well-documented skepticism of hydrolox propulsion is modeled as a significant research penalty for cryogenic engine nodes.
+</Accordion>
+
+<Accordion title="Max Faget">
+  **Effects:**
+  - Research rate: ×1.10 for `Command` and `LifeSupport` nodes
+  - Integration rate: ×1.10 for human-rated vehicles
+  - Research rate: ×0.95 for `Solid` nodes
+
+  **Requirements:** Research `basicRocketryRP0`.
+
+  Faget is the crewed mission specialist. Hire him when you are ramping up a human spaceflight program — he speeds up capsule R&D and improves build rates on crewed hardware.
+</Accordion>
+
+<Accordion title="Charlie Bossart">
+  **Effects:**
+  - Integration rate: ×1.75 for balloon tank parts
+  - Research rate: ×1.10 for `Hydrolox` nodes
+  - Integration rate: ×0.90 for service module tank parts
+
+  **Requirements:** Research `basicRocketryRP0`.
+
+  Bossart's Atlas heritage gives a dramatic bonus to balloon-tank vehicles. If you are building Atlas-derived rockets, he dramatically cuts their build time.
+</Accordion>
+
+### Flight Director department
+
+<Accordion title="Vladimir Barmin">
+  **Effects:**
+  - Funds: ×0.95 on LC construction and maintenance costs
+  - Funds: ×0.95 on VAB rollout costs
+  - Rate: ×0.95 for SPH integration (penalty for horizontal builds)
+
+  **Requirements:** Three crewed altitude records OR research `crewSurvivability`.
+
+  Barmin is the infrastructure leader. His 5% discount on launch complex construction and maintenance is small per transaction but compounds over a long campaign, and the rollout discount reduces a recurring cost. The SPH penalty makes him a poor fit for spaceplane-heavy programs.
+</Accordion>
+
+## Leaders and programs
+
+Leaders interact with programs primarily through currency modifier effects that target `ProgramFunding` and `ContractReward` transaction reasons. A leader who reduces `ProgramFunding` by 5% lowers the total funds you receive from that program over its entire duration — read effect descriptions carefully before committing.
+
+<Tip>
+Check the full effect list for a leader before hiring them. Some leaders apply bonuses and penalties to the same transaction type in different ways. The in-game Administration Building UI displays all effects with their current computed values.
+</Tip>
+
+Leaders whose `removePenaltyDuration` has not elapsed can be removed for a funds cost. This is sometimes worthwhile if a leader's penalties are actively harming a program you have just accepted, but weigh the removal cost against the remaining penalty duration.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Programs" icon="list-check" href="/concepts/programs">
+    Understand how program funding interacts with leader currency modifiers.
+  </Card>
+  <Card title="Facilities" icon="building" href="/gameplay/facilities">
+    The Administration Building level determines how many leader and program slots you have.
+  </Card>
+  <Card title="Maintenance" icon="wrench" href="/gameplay/maintenance">
+    Leaders like Korolev and Von Braun directly reduce salary and facility costs.
+  </Card>
+  <Card title="Construction and Build Times" icon="clock" href="/gameplay/construction">
+    Engineering and Flight Director leaders modify vessel integration rates.
+  </Card>
+</CardGroup>

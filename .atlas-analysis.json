@@ -1,0 +1,104 @@
+{
+  "projectType": "general",
+  "projectName": "RP-1: Realistic Progression One",
+  "projectDescription": "A heavyweight career mode addon for Kerbal Space Program's Realism Overhaul suite, simulating historical space program progression with realistic engineering, crew management, and mission contracts.",
+  "theme": "maple",
+  "primaryColor": "#420642",
+  "lightColor": "#ac74ac",
+  "darkColor": "#daced9",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Getting Started",
+        "groups": [
+          {
+            "group": "Introduction",
+            "pages": [
+              "introduction",
+              "installation",
+              "getting-started"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/career-overview",
+              "concepts/tech-tree",
+              "concepts/programs",
+              "concepts/contracts"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Gameplay Guide",
+        "groups": [
+          {
+            "group": "Facilities & Management",
+            "pages": [
+              "gameplay/facilities",
+              "gameplay/maintenance",
+              "gameplay/leaders",
+              "gameplay/construction"
+            ]
+          },
+          {
+            "group": "Engineering",
+            "pages": [
+              "gameplay/tooling",
+              "gameplay/avionics",
+              "gameplay/fuel-tanks",
+              "gameplay/entry-costs"
+            ]
+          },
+          {
+            "group": "Crew & Operations",
+            "pages": [
+              "gameplay/crew-training",
+              "gameplay/life-support",
+              "gameplay/test-flight",
+              "gameplay/communications"
+            ]
+          },
+          {
+            "group": "Tips & Reference",
+            "pages": [
+              "reference/recommended-mods",
+              "reference/configurable-start",
+              "reference/faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Historical space program career mode with realistic progression from sounding rockets to interplanetary missions",
+    "Space Programs system with funding curves, deadlines, and reputation management",
+    "Custom technology tree with hundreds of historically accurate nodes and parts",
+    "Procedural Avionics system simulating real guidance computer limitations",
+    "Tooling costs that simulate production line setup for new rocket components",
+    "Crew training system with mission-specific and proficiency-based training, plus retirement mechanics",
+    "Facility maintenance costs for astronaut complex, launch pads, and other buildings",
+    "Contract system covering X-planes, satellites, lunar exploration, crewed missions, and beyond",
+    "Kerbal Construction Time integration for realistic build times",
+    "TestFlight integration for engine reliability and failure simulation",
+    "Career log for tracking all program events and statistics",
+    "Configurable start scenarios for different historical eras"
+  ],
+  "publicApiSurface": [
+    "RP0_PROGRAM config node — define space programs with funding, objectives, and deadlines",
+    "ModuleAvionics — part module for avionics control-lock behavior",
+    "ModuleProceduralAvionics — procedural avionics part module with mass/cost scaling",
+    "ModuleTooling / ModuleToolingPTank / ModuleToolingDiamLen — tooling cost modules",
+    "CrewHandler — scenario module managing crew training, retirement, and R&R",
+    "TrainingTemplate / TrainingCourse — crew training configuration",
+    "Program — C# class representing a space program with speed, funding, and completion tracking",
+    "ProgramHandler — singleton managing active and completed programs",
+    "MaintenanceHandler — scenario module computing recurring facility and crew costs",
+    "CareerLog — scenario module logging career events (launches, tech, contracts, leaders)",
+    "StrategyRP0 / StrategyConfigRP0 — leader strategy system extending KSP Strategies",
+    "ConfigurableStart — preset-based career start configuration with date, tech, and facility settings",
+    "SpaceCenterManagement — launch complex and vessel build queue management"
+  ]
+}

@@ -1,0 +1,123 @@
+---
+title: "Construction and Build Times"
+description: "RP-1 integrates Kerbal Construction Time (KCT) to model realistic vehicle assembly, rollout, and launch complex operations."
+---
+
+RP-1 integrates **Kerbal Construction Time** (KCT) — managed by the `SpaceCenterManagement` ScenarioModule — to model the full lifecycle of a vehicle from design to launch. Nothing launches immediately. Every vessel must pass through an assembly queue, a rollout operation, and optionally a pre-launch reconditioning step before it can fly.
+
+## The build pipeline
+
+<Steps>
+  <Step title="Design your vehicle in the Editor">
+    Open the VAB or SPH and design your vessel. The KCT toolbar displays the estimated build time (`buildPoints`), effective cost, rollout duration, and any tooling or unlock costs in real time as you add parts. If your design requires parts that have not yet been tooled, you will see those charges here before committing.
+  </Step>
+  <Step title="Queue the vessel for construction">
+    Click **Add to Build Queue** (or the equivalent KCT button). The vessel is added to the active Launch Complex's `BuildList` as a `VesselProject`. Construction begins immediately using the engineers currently assigned to that complex.
+  </Step>
+  <Step title="Wait for assembly to complete">
+    Build time is calculated from the vessel's `buildPoints` (a measure of complexity derived from part count, mass, part costs, and propellant volumes) divided by the effective build rate of the complex. More engineers assigned to a complex increases its build rate, up to the `MaxEngineers` ceiling for that complex's mass class.
+  </Step>
+  <Step title="Roll out to the pad">
+    Once assembly is complete, the vessel moves to the Warehouse. You then initiate a **rollout**, which is a `ReconRolloutProject` that takes additional time and costs funds. Rollout duration scales with vehicle complexity and pad distance. The `EditorRolloutBP` field tracks the rollout build-point equivalent shown in the Editor.
+  </Step>
+  <Step title="Launch">
+    After rollout completes, the vessel is ready on the pad. You can launch normally, or run a simulation first (see [Simulations](#simulations) below). After recovery, the pad enters a reconditioning period before it is ready for the next launch.
+  </Step>
+</Steps>
+
+## Launch Complexes and build rates
+
+Each Launch Complex is an independent facility with its own build queue, engineer pool, and rate calculation. The effective build rate of a complex depends on:
+
+- **Engineer count.** Each engineer contributes to the complex's rate. Assigning more engineers (up to `MaxEngineers`) linearly increases throughput.
+- **LC efficiency.** Each complex accumulates an efficiency score over time as you build and launch similar vehicles. Efficiency starts low (controlled by `LCEfficiencyUpgradesMin` in `SpaceCenterSettings.cfg`, which starts at 0.1) and improves with tech tree research in the `materialsScienceXxx` nodes. Maximum efficiency (`LCEfficiencyUpgradesMax`) also unlocks through materials science research.
+- **Year-based rate multiplier.** A time-based curve (`YearBasedRateMult`) models improving industrial capacity over the campaign. Builds started earlier in the campaign run slower than equivalent builds attempted in later decades.
+- **Leader bonuses.** Engineering and Flight Director leaders apply `IntegrationRateModifier` and `CurrencyModifier` (targeting `RateVessel`) effects to the complex's effective rate.
+
+### Hangar vs. Pad complexes
+
+The `LaunchComplexType` enum defines two complex types:
+
+| Type | Description |
+|------|-------------|
+| `Pad` | Vertical launch. Has a defined mass and size maximum. Vessels are rolled out vertically to a launch pad. |
+| `Hangar` | Horizontal integration. The starting Hangar complex is unlimited in mass and sized 40 m × 10 m × 40 m. Used primarily for spaceplanes and aircraft. |
+
+You start the game with a single Hangar. All additional complexes must be constructed and paid for.
+
+### Engineer assignment and rushing
+
+You can assign any number of engineers to a complex up to its `MaxEngineers` limit. The maximum scales with the complex's mass capacity:
+
+```csharp
+// From LaunchComplex.cs
+MaxEngineers = ceil(massMax^0.75 × 10)
+// For human-rated complexes, multiply by 1.5
+```
+
+If you need a build completed faster than the normal rate allows, you can enable **rush mode** (`IsRushing = true`). Rushing multiplies the build rate by `RushRateMult = 1.5` but doubles engineer salaries for that complex (`RushSalaryMult = 2`). You can also pay a funds premium at any time to instantly complete a build using the rush cost curve defined in `SpaceCenterSettings.cfg`.
+
+## Rollout and reconditioning
+
+After a vessel completes assembly, it sits in the Warehouse until you roll it out. Rollout is a separate time cost (`ReconRolloutProject`) that represents physically transporting the vehicle to the launch pad and performing final pre-launch checks.
+
+The pad itself must be reconditioned between launches. Reconditioning time is factored into the overall launch cadence for a given complex — back-to-back launches from the same pad require waiting for reconditioning to complete.
+
+Additional launch pads can be constructed within a Launch Complex (`PadConstructionProject`). A second pad at the same complex costs 50% of the original pad cost (`AdditionalPadCostMult = 0.5`) and allows two vehicles to be rolled out and on stand simultaneously, supporting faster launch cadences.
+
+## Build plans
+
+You can save vessel designs as **Build Plans** without queuing them for immediate construction (`SpaceCenterManagement.BuildPlans`). Build plans are useful for preserving configurations you intend to reuse — for example, a standard satellite bus you deploy repeatedly — without keeping the design active in the build queue.
+
+## Simulations
+
+Before committing to a real launch, you can run a **simulation** of your vessel. Simulations are tracked by `IsSimulatedFlight` in `SpaceCenterManagement` and `SimulationParams`.
+
+During a simulation:
+- Part failures are disabled by default (`DisableFailuresInSim = true`), though you can enable them for more realistic testing.
+- No real resources are consumed from your budget.
+- Science data collected during simulations is not credited.
+- The vessel is returned to its pre-launch state at the end of the simulation.
+
+<Tip>
+Always simulate an entirely new vehicle design before rolling it out for a real launch. Simulations let you verify that staging, ascent profiles, and payload deployment work correctly without spending funds on rollout or risking a pad failure. The time you spend simulating is free compared to the cost of discovering a critical design flaw mid-mission.
+</Tip>
+
+## Facility upgrades and build capability
+
+The tech tree gates efficiency improvements to Launch Complexes through `KCTUpgrades.cfg`. Each `materialsScienceXxx` node unlocks an additional increment of LC efficiency gain (via `rp0EngineerUpgradeXxx` part upgrades). Similarly, `ResearcherEfficiencyUpgrades` in `SpaceCenterSettings.cfg` links `electronicsXxx` tech nodes to improvements in researcher effectiveness, indirectly affecting how quickly you unlock better vehicles.
+
+```cfg
+// Example from KCTUpgrades.cfg
+PARTUPGRADE
+{
+    name = rp0EngineerUpgradeSatellites
+    techRequired = materialsScienceSatellite
+    title = #rp0_EfficiencyUpgrade_Engineers_Title
+}
+```
+
+## Airlaunch
+
+Some aircraft and rocket-plane designs support **airlaunch**, where the vehicle is carried aloft by a carrier aircraft and released at altitude. Airlaunch parameters are stored in `SpaceCenterManagement.AirlaunchParams` and the availability of airlaunch tech is gated by `AirlaunchTechLevel`. Airlaunch vehicles use the Hangar complex for integration but follow a different rollout and launch flow than pad-launched rockets.
+
+## Merging vessel designs
+
+If you edit a vessel that is already partway through construction, KCT applies a **merging time penalty** (`MergingTimePenalty = 0.05`, i.e., 5%) to account for rework. Significant redesigns on vessels deep in their build queue can result in a meaningful time setback.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Facilities" icon="building" href="/gameplay/facilities">
+    Learn how Launch Complex construction and facility upgrades affect build capability.
+  </Card>
+  <Card title="Tooling" icon="screwdriver-wrench" href="/gameplay/tooling">
+    Understand tooling costs and how they interact with the construction pipeline.
+  </Card>
+  <Card title="Leaders" icon="star" href="/gameplay/leaders">
+    Engineering and Flight Director leaders directly modify integration and rollout rates.
+  </Card>
+  <Card title="Maintenance" icon="wrench" href="/gameplay/maintenance">
+    Launch Complex maintenance costs accumulate whether or not you are actively building.
+  </Card>
+</CardGroup>

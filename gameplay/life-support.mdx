@@ -1,0 +1,116 @@
+---
+title: "Life support"
+description: "How Kerbalism simulates crew survival, radiation, part failures, and science in RP-1."
+---
+
+RP-1 uses **Kerbalism** (with the RO configuration) to simulate life support for crewed missions. Unlike stock KSP, your crew cannot survive indefinitely in orbit. Every crewed vessel must carry adequate supplies, and missions to deep space face additional radiation hazards that can permanently harm your astronauts.
+
+<Warning>
+  Kerbalism is active from the first crewed launch. Even short suborbital flights consume oxygen and food. Always check the Kerbalism planner before committing to a mission profile.
+</Warning>
+
+## What Kerbalism tracks
+
+Kerbalism simulates the following resources for every crewed vessel:
+
+| Resource    | Notes                                                                 |
+|-------------|-----------------------------------------------------------------------|
+| **Food**    | Consumed continuously; spoils over time in some configurations.       |
+| **Water**   | Consumed continuously; can be partially recovered with recyclers.     |
+| **Oxygen**  | Consumed continuously; waste CO₂ must be scrubbed on long missions.   |
+| **Waste**   | Produced from food and water consumption; must be managed or vented.  |
+| **Nitrogen** | Used for EVA suit pressure and manoeuvring.                          |
+
+The exact resource consumption rates scale with crew count. Use the **Kerbalism planner** in the VAB/SPH before launch to verify that your supply margins cover the planned mission duration plus a safety buffer.
+
+<Tip>
+  Always design for at least 10–15% more supplies than your nominal mission duration requires. Launch delays, extended rendezvous, or off-nominal re-entry trajectories can all add days to a mission.
+</Tip>
+
+## Using the Kerbalism planner
+
+The Kerbalism planner is a panel inside the VAB/SPH editor. Open it by clicking the Kerbalism icon in the editor toolbar. It shows:
+
+- Estimated mission duration based on loaded supplies
+- Resource consumption rates per day
+- Power balance (solar input vs. draw)
+- Habitat volume and crew comfort ratings
+
+The planner accounts for the current crew count, any active life support processes (CO₂ scrubbers, water recyclers), and whether the vessel is in sunlight or shadow.
+
+<Steps>
+  <Step title="Design your habitat section">
+    Add the crew capsule or habitat module. Kerbalism assigns a volume and pressure rating automatically.
+  </Step>
+  <Step title="Add life support consumables">
+    Add supply containers and fill them with Food, Water, Oxygen, and Nitrogen. The planner updates estimated duration in real time.
+  </Step>
+  <Step title="Add recyclers and scrubbers">
+    CO₂ scrubbers and water recyclers extend mission endurance significantly. They consume power and require spare parts, so account for both in your design.
+  </Step>
+  <Step title="Check the power budget">
+    Life support hardware draws power continuously. Verify that your solar panels or RTGs can maintain positive power balance throughout the mission, including during eclipse periods.
+  </Step>
+  <Step title="Review the planner summary">
+    Confirm that the estimated supply duration exceeds your planned mission time with margin. Address any warnings before launch.
+  </Step>
+</Steps>
+
+## Radiation
+
+Kerbalism simulates radiation exposure as a cumulative, permanent effect on crew health. Sources of radiation include:
+
+- **Van Allen belts** — intense radiation zones in low-to-medium Earth orbit; passing through quickly (as in a direct lunar trajectory) minimises exposure
+- **Solar particle events (SPEs)** — unpredictable solar flares that can deliver dangerous doses; shielding is critical on long missions
+- **Galactic cosmic rays (GCRs)** — constant background radiation that accumulates on any mission beyond Earth's magnetosphere
+
+Radiation exposure reduces a crew member's maximum lifespan and increases the probability of mission abort. On long-duration interplanetary missions, shielding mass becomes a real design constraint.
+
+<AccordionGroup>
+  <Accordion title="Van Allen belt transit">
+    Low Earth orbit inside the inner belt is the most dangerous area for prolonged stays. Missions that transit the belts quickly (e.g., a direct trans-lunar injection) accumulate far less dose than missions that loiter in medium Earth orbit. Kerbalism tracks belt transit exposure separately.
+  </Accordion>
+  <Accordion title="Solar particle events">
+    Solar flares can deliver a large dose in hours. Vessels with a dedicated storm shelter (a heavily shielded, small pressurised volume) can dramatically reduce crew dose during an event. This is worth incorporating into any mission planned for longer than a few weeks beyond the magnetosphere.
+  </Accordion>
+  <Accordion title="Long-duration missions">
+    Missions lasting months (orbital stations, Mars trajectories) accumulate GCR dose regardless of shielding. Radiation is a hard constraint on mission length that cannot be engineered away entirely — plan crew rotation for long-duration stations.
+  </Accordion>
+</AccordionGroup>
+
+## Part failures
+
+Kerbalism can simulate the gradual wear and degradation of components over a mission. Parts accumulate wear that may eventually cause failures. This affects:
+
+- **Life support equipment** (scrubbers, recyclers) — failure can rapidly become life-threatening
+- **Engines and RCS** — a thruster failure during re-entry or deorbit is mission-critical
+- **Power systems** — solar panel degradation reduces power margins over time
+
+Carry spare parts and ensure your crew includes an Engineer who can perform repairs during EVA or inside the habitat. On long missions, the probability of at least one failure approaches certainty.
+
+## Science system
+
+Kerbalism **replaces the stock "run experiment" mechanic** with a continuous experiment system. Experiments run over time and accumulate data; you cannot simply click a button and instantly collect science.
+
+Key differences from stock:
+
+- Experiments have a **sample mass** or **data rate** — they produce data continuously while running
+- Data is stored in the vessel's **hard drive** (data storage part); you must have enough capacity
+- Transmitting data home uses antenna bandwidth; large datasets may need to be physically returned
+- Some experiments are mutually exclusive — you cannot run conflicting experiments simultaneously
+- Crew scientists improve experiment output rates based on their experience level
+
+<Note>
+  Science files are configured in `GameData/RP-1/Science/`. The `HardDriveConfigs.cfg` file defines storage capacities, and `Experiments/` contains individual experiment definitions. The planner shows which experiments are available and their expected data yield for a given mission profile.
+</Note>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Crew training" icon="graduation-cap" href="/gameplay/crew-training">
+    Crew must be trained before flying the missions that Kerbalism makes survivable.
+  </Card>
+  <Card title="TestFlight" icon="engine-warning" href="/gameplay/test-flight">
+    Part reliability failures interact with life support — an engine failure can strand crew beyond their supply margins.
+  </Card>
+</CardGroup>

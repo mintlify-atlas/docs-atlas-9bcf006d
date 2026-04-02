@@ -1,0 +1,180 @@
+---
+title: "Avionics"
+description: "How RP-1 simulates guidance computer limitations — your rocket needs a control system sized for its payload."
+---
+
+In RP-1, every controllable vessel must carry avionics hardware sized for the mass it is guiding. This reflects the real engineering challenge of the Space Age: early guidance computers were heavy, power-hungry, and limited in capability. A guidance system built for a small sounding rocket cannot steer a multi-stage ICBM.
+
+If your avionics are undersized for the vessel mass, control locks during flight and you cannot execute maneuvers.
+
+## ModuleAvionics
+
+`ModuleAvionics` is the base avionics module applied to fixed parts such as probe cores and crewed capsules. Its key fields are:
+
+| Field | Description |
+|---|---|
+| `massLimit` | Maximum vessel mass (tonnes) this avionics unit can control. Defaults to unlimited (probe cores often have a defined limit). |
+| `enabledkW` | Power draw in kilowatts when the avionics system is active. |
+| `disabledkW` | Power draw when the system is toggled off (if `toggleable = true`). |
+| `allowAxial` | Whether the unit can provide roll control as well as pitch/yaw. |
+| `interplanetary` | If `false`, the avionics locks out beyond twice Earth's science altitude threshold (approximately twice the boundary of high Earth orbit). Near-Earth avionics cannot control deep-space vessels. |
+| `techRequired` | Tech node that must be researched before this unit functions. |
+| `setToDebrisOnStage` | PAW toggle to automatically mark this part as debris on staging. |
+
+The `CurrentMassLimit` property returns the effective limit: it is `0` if the system is dead, toggled off, or locked due to the interplanetary restriction.
+
+<Note>
+  Crewed capsules include built-in avionics covering the mass of the capsule itself. You still need separate avionics to control the rest of the vehicle if the total mass exceeds the capsule's limit.
+</Note>
+
+## ModuleProceduralAvionics
+
+`ModuleProceduralAvionics` extends `ModuleAvionics` and adds a fully configurable, resizable guidance computer. Rather than a fixed mass limit, you dial in exactly how much vehicle mass you need to control, and the module calculates the required avionics hardware mass, volume, power draw, and cost.
+
+This module is applied to the **Avionics [Procedural]** part, which is a resizable cylinder that you include in your rocket's design.
+
+### PAW fields
+
+The following fields appear in the Part Action Window in the editor:
+
+| Field | Description |
+|---|---|
+| `controllableMass` | The vessel mass (tonnes) you want this avionics unit to control. Adjust with the slider. |
+| `avionicsConfigName` | The avionics configuration (e.g., `Near-Earth` or `Deep Space`). Selected from a dropdown. |
+| `utilizationDisplay` | Shows the ratio of actual avionics mass used to the maximum the part volume can hold. |
+| `powerRequirementsDisplay` | Shows power draw in watts at the selected controllable mass. |
+| `massDisplay` | Shows the computed avionics hardware mass for the chosen configuration. |
+| `costDisplay` | Shows the computed cost for the chosen configuration. |
+
+### Mass, cost, and power formulas
+
+All three quantities use a polynomial formula of the form:
+
+```
+result = (controllableMass ^ exponent + constant) × factor
+```
+
+Each avionics config and tech level defines its own `massExponent`, `massConstant`, `massFactor`, `costExponent`, `costConstant`, `costFactor`, `powerExponent`, `powerConstant`, and `powerFactor` values. Higher tech levels use smaller factors, meaning the same controllable mass requires less hardware mass, less volume, and less power as technology improves.
+
+## Avionics configurations
+
+You select the avionics configuration from the PAW dropdown. Each configuration represents a different operational role, and each unlocks at a specific tech tree node.
+
+<AccordionGroup>
+  <Accordion title="Near-Earth">
+    Provides full attitude control and maneuver execution for vessels operating within approximately twice the GEO altitude around Earth. Used for launch vehicle ascent guidance and upper stages that do not leave Earth orbit.
+
+    `interplanetary = False` — control locks if the vessel leaves the near-Earth region.
+
+    Tech levels: **Start**, **Avionics Prototypes**, **Early Avionics**, **Basic Avionics**, then continuing through the avionics tree.
+
+    Example tech level (Start):
+    ```cfg
+    TECHLIMIT
+    {
+        name = start
+        dispName = Start
+        techLevel = 0
+        massExponent = 0.46172
+        massConstant = 0.96
+        massFactor = 87.99
+        costExponent = 0.46172
+        costConstant = 3.034
+        costFactor = 48.12
+        powerExponent = 0.57853
+        powerConstant = 1.035
+        powerFactor = 56.415
+        interplanetary = False
+        allowAxial = True
+        avionicsDensity = 0.5
+        reservedRFTankVolume = 0.003
+    }
+    ```
+  </Accordion>
+  <Accordion title="Deep Space">
+    Provides full attitude control for vessels operating anywhere in the solar system. Required for interplanetary probes, lunar missions, and any vessel that will leave near-Earth space.
+
+    `interplanetary = True` — no altitude restriction on control.
+
+    Deep Space avionics unlock later in the tech tree than Near-Earth and have higher mass and cost at equivalent tech levels, reflecting the additional radiation hardening, reliability, and autonomy required for long-duration missions beyond Earth.
+  </Accordion>
+  <Accordion title="Science core">
+    A minimal avionics configuration that provides power and data management but does **not** directly control the craft (`IsScienceCore = true`, `controllableMass = 0`). Science cores are used for passive probes and instrument packages where a separate guidance unit handles attitude control.
+  </Accordion>
+</AccordionGroup>
+
+## Tech levels
+
+Within each configuration, tech levels represent generational improvements in miniaturization and performance. Each tech level requires the corresponding tech tree node to be researched before it becomes available.
+
+As tech levels increase:
+- The `massFactor` decreases — the same controllable mass requires less hardware.
+- The `powerFactor` decreases — power consumption drops.
+- The `costFactor` may increase slightly — more advanced hardware costs more to manufacture.
+
+The Early Avionics tech level (tech level 2, node `avionicsPrototypes`) reduces `massFactor` from 87.99 to 69.71 compared to the Start level — a 21% reduction in avionics hardware mass for the same controllable mass.
+
+## Utilization
+
+The **Avionics Utilization** display in the PAW shows how much of the part's available volume you are using for avionics hardware. Higher utilization means the avionics hardware is physically filling more of the cylindrical part.
+
+```
+Utilization = avionicsMass / maxAvionicsMass
+maxAvionicsMass = (partVolume - reservedRFTankVolume) × avionicsDensity
+```
+
+A `reservedRFTankVolume` of 0.003 m³ (3 liters) is held back in each tech level for the battery tank that powers the avionics unit.
+
+<Tip>
+  Size the procedural avionics part to match the diameter of your rocket's upper stage or interstage. An avionics unit that fills the diameter of the stack looks correct and keeps the center of mass close to the vehicle centerline.
+</Tip>
+
+## Tooling for procedural avionics
+
+The procedural avionics part carries its own tooling module (`ModuleToolingProcAvionics`). Like tanks, you pay a tooling cost the first time you manufacture a new diameter/length combination.
+
+```cfg
+MODULE
+{
+    name = ModuleToolingProcAvionics
+    untooledMultiplier = 0.1875
+    avionicsToolingCostMultiplier = 20
+    costMultiplierDL = 10
+    toolingName = Tool Avionics
+}
+```
+
+## Interplanetary restriction
+
+Avionics marked `interplanetary = False` lock out control when the vessel is beyond twice Earth's science altitude threshold. The exact threshold is:
+
+```csharp
+InterplanetaryAltitudeThreshold = Planetarium.fetch.Home.scienceValues.spaceAltitudeThreshold * 2
+```
+
+This is roughly twice the boundary of "high Earth orbit" as defined by KSP's science system. Resonant satellite orbits below this altitude remain controllable with Near-Earth avionics.
+
+<Warning>
+  If you launch an interplanetary mission with Near-Earth avionics, control will lock the moment your vessel crosses the altitude threshold. Always verify your avionics configuration before leaving Earth orbit.
+</Warning>
+
+## Permanently disabling avionics
+
+If the `canPermaDisable` field is set (true by default on most units), you can permanently disable the avionics system to mark the unit as dead — for example, after a guidance failure. A dead unit contributes zero controllable mass regardless of its configured limit.
+
+## Related systems
+
+<CardGroup cols={2}>
+  <Card title="Tooling" icon="wrench" href="/gameplay/tooling">
+    Procedural avionics require tooling, just like fuel tanks.
+  </Card>
+  <Card title="Tech tree" icon="sitemap" href="/concepts/tech-tree">
+    Avionics tech levels unlock through the avionics branch of the tech tree.
+  </Card>
+  <Card title="Crew training" icon="user-graduate" href="/gameplay/crew-training">
+    Crewed capsules have built-in avionics; crew skill affects manual control.
+  </Card>
+  <Card title="Communications" icon="satellite-dish" href="/gameplay/communications">
+    Deep Space avionics work together with the communications network for probe control.
+  </Card>
+</CardGroup>

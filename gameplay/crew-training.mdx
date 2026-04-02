@@ -1,0 +1,127 @@
+---
+title: "Crew training"
+description: "How to train astronauts, manage retirement, and plan crew rotations in RP-1."
+---
+
+Crew in RP-1 are not interchangeable. Before a kerbal can fly a mission, they must be trained on the vessel type they will be operating. Sending untrained crew reduces mission performance and can disqualify you from contract completion. Plan crew training well in advance — it takes real in-game time.
+
+## Training types
+
+RP-1 has two distinct training tracks, defined in the `CrewHandler` source as `TRAINING_proficiency` and `TRAINING_mission`.
+
+<CardGroup cols={2}>
+  <Card title="Proficiency training" icon="graduation-cap" href="/gameplay/crew-training">
+    General training for a vessel class. Required before any crew member can fly that vessel type. Takes weeks to months of in-game time and expires if the crew member goes too long without flying.
+  </Card>
+  <Card title="Mission training" icon="bullseye" href="/gameplay/crew-training">
+    Short, targeted training for a specific mission or contract. Requires proficiency training as a prerequisite. Mission training expires after 120 days (configurable) if the mission is not flown.
+  </Card>
+</CardGroup>
+
+### Proficiency training
+
+Proficiency training is the foundational qualification for a vessel type. Training times are defined per part/vessel in `CrewTrainingTimes.cfg` and are cumulative — many capsules inherit training from earlier vessel classes. For example:
+
+```cfg
+Orbital      = 90, Suborbital                // 150 days total
+BasicCapsules = 75, Orbital                  // 225 days total
+Mercury      = 50, BasicCapsules, MercuryBase // 325 days total
+Apollo       = 110, MatureCapsules           // 700 days total
+```
+
+A kerbal being trained for the first time on Apollo must accumulate training across the full hierarchy. A kerbal who already has earlier proficiency training on file only needs the delta.
+
+Proficiency training **expires** if a crew member does not fly within the expiration window. Smarter kerbals (lower stupidity stat) retain their proficiency longer. A refresher course is available at 25% of the original training time (`trainingProficiencyRefresherTimeMult = 0.25`).
+
+### Mission training
+
+Mission training is vessel- and contract-specific. It is shorter than proficiency training and is required on top of proficiency training for certain high-value missions. The duration scales with the crew member's stupidity stat: less studious kerbals take up to 20% longer (`trainingMissionStupidMax = 1.2`), while more capable kerbals finish up to 20% faster (`trainingMissionStupidMin = 0.8`).
+
+Mission training expires **120 days** after completion if the mission is not flown. Assign crew to the mission promptly after completing training.
+
+<Warning>
+  If you retrain a crew member for a mission but the mission slips past 120 days, you will need to retrain. Build schedule margin or use the Astronaut Complex to check expiry dates.
+</Warning>
+
+## How to assign crew to training
+
+Training is managed through the **Astronaut Complex** (AC). Open it from the Space Center, select an available crew member, and choose a training course from the list of unlocked options.
+
+<Steps>
+  <Step title="Open the Astronaut Complex">
+    Click the Astronaut Complex building from the Space Center view.
+  </Step>
+  <Step title="Select an available crew member">
+    Only crew with `Available` status can be enrolled. Crew who are on R&R or already in training are locked.
+  </Step>
+  <Step title="Pick a training course">
+    Proficiency courses appear for any unlocked vessel type. Mission courses appear when a relevant contract is active. The AC level affects which training types are available — suborbital training requires AC level 1, orbital requires level 2, EVA requires level 3, and landing requires level 4.
+  </Step>
+  <Step title="Start the course">
+    The course runs in the background while you manage other parts of your program. You can enroll multiple crew members in the same course simultaneously, up to the course's seat limit.
+  </Step>
+</Steps>
+
+<Tip>
+  Stagger training start times across crew members so you always have at least one trained pilot available. If all your pilots finish training at the same time, a single launch delay can put everyone past the mission training expiry window.
+</Tip>
+
+## Astronaut Complex level and training rates
+
+Upgrading the Astronaut Complex increases training throughput. Higher AC levels apply a rate multiplier:
+
+| AC Level | Training rate multiplier |
+|----------|--------------------------|
+| 1        | 1.00×                    |
+| 2        | 1.00×                    |
+| 3        | 1.05×                    |
+| 4        | 1.20×                    |
+| 5        | 1.40×                    |
+
+Upgrading the AC also reduces Rest & Recovery time for returning crew (see below).
+
+## Retirement
+
+Crew members retire after accumulating enough career experience. Each crew member has a personal retirement date tracked by `CrewHandler`. The base career length is **4 years** from hire, modified by the kerbal's courage and stupidity stats.
+
+Flying missions **extends** retirement. Every qualifying flight adds time to a crew member's retirement clock, up to a cap of 15 years total extension. The more dangerous or ambitious the mission, the larger the extension:
+
+| Situation              | Retire extension points | Inactive accumulation points |
+|------------------------|------------------------|------------------------------|
+| Atmospheric flight (low) | 1                    | 0.2                          |
+| Atmospheric flight (high) | 2                   | 1.0                          |
+| Suborbital flight      | 4                       | 0.3                          |
+| Orbital flight (Earth) | 10                      | 4                            |
+| EVA (Earth orbit)      | 8                       | 3                            |
+| Other body flyby       | 6                       | 5                            |
+| Other body orbit       | 10                      | 3                            |
+| Other body landing     | 15                      | 8                            |
+
+These values come from `SituationValues` in `CrewSettings.cfg`. The retire extension points scale with `retireOffsetBaseMult = 50` and the kerbal's stupidity stat.
+
+<Note>
+  Kerbals with higher stupidity stats gain *more* retirement extension per flight than smart ones (`retireOffsetStupidMax = 0.85` vs `retireOffsetStupidMin = 1.25`). This reflects the real-world observation that more adventurous crew members extend their careers more through active flying.
+</Note>
+
+Keep your experienced crew flying regularly. A kerbal who sits idle for years will retire without providing the retirement-extension benefit that active flights would have granted.
+
+## Rest and recovery (R&R)
+
+After a mission, crew enter an **inactive (R&R)** period before they can fly again or enroll in training. The R&R duration scales with how long and demanding the mission was. The minimum qualifying flight duration is **21 days** for meaningful inactivity accumulation.
+
+Upgrading the Astronaut Complex reduces R&R time. At AC level 5, the multiplier drops to 0.5× the baseline R&R period.
+
+<Info>
+  R&R is separate from training. A crew member on R&R cannot be assigned to a training course — wait for them to return to Available status first.
+</Info>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Facilities" icon="building" href="/gameplay/facilities">
+    Upgrade the Astronaut Complex to improve training rates and reduce R&R time.
+  </Card>
+  <Card title="Programs and contracts" icon="file-contract" href="/concepts/programs">
+    Mission contracts drive which mission training courses become available.
+  </Card>
+</CardGroup>

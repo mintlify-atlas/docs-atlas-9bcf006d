@@ -1,122 +1,88 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "RP-1: Realistic Progression One",
+  "theme": "maple",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#420642",
+    "light": "#ac74ac",
+    "dark": "#daced9"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/9cde0f38-ecb8-4178-a3f7-b2bab93537a2.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/KSP-RO/RP-1"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/KSP-RO/RP-1"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Getting Started",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Introduction",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "getting-started"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
-            ]
-          },
-          {
-            "group": "Writing content",
-            "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
-            ]
-          },
-          {
-            "group": "AI tools",
-            "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "concepts/career-overview",
+              "concepts/tech-tree",
+              "concepts/programs",
+              "concepts/contracts"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Gameplay Guide",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Facilities & Management",
             "pages": [
-              "api-reference/introduction"
+              "gameplay/facilities",
+              "gameplay/maintenance",
+              "gameplay/leaders",
+              "gameplay/construction"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Engineering",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "gameplay/tooling",
+              "gameplay/avionics",
+              "gameplay/fuel-tanks",
+              "gameplay/entry-costs"
+            ]
+          },
+          {
+            "group": "Crew & Operations",
+            "pages": [
+              "gameplay/crew-training",
+              "gameplay/life-support",
+              "gameplay/test-flight",
+              "gameplay/communications"
+            ]
+          },
+          {
+            "group": "Tips & Reference",
+            "pages": [
+              "reference/recommended-mods",
+              "reference/configurable-start",
+              "reference/faq"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

@@ -1,0 +1,117 @@
+---
+title: "Communications"
+description: "How the communications system works in RP-1, including relay networks, tech levels, and probe control."
+---
+
+RP-1 uses a realistic communications model. Uncrewed probes and satellites require a continuous communications link back to the Kerbal Space Center (KSC) — or through a relay network — to accept commands. A vessel that loses contact cannot be controlled until the link is re-established.
+
+<Warning>
+  Without a comm link, an uncrewed probe will not execute manoeuvres, deploy payloads, or respond to any input. If you plan a mission beyond line-of-sight of KSC, you must have a relay network in place before launch or accept that the probe will be uncontrollable during blackout periods.
+</Warning>
+
+## How comm links work
+
+Signal propagation follows these rules:
+
+- **Line of sight is required** — the signal cannot pass through a planet or moon
+- **Range limits apply** — every antenna has a maximum range that depends on its tech level
+- **Signal strength degrades with distance** — a weaker signal reduces data transmission rates but does not immediately break probe control
+- **Relay satellites extend reach** — a relay positioned with line of sight to both KSC and the target vessel bridges the gap
+
+KSC has a built-in ground station network (the stock Deep Space Network approximation). These stations provide baseline coverage for low Earth orbit and nearby cislunar space, but you will need your own relay infrastructure for missions further out.
+
+## Communications tech levels
+
+RP-1 defines ten communications tech levels via `CommsTechlevels.cfg`. Each level unlocks improved antenna performance and, from TL2 onward, the ability for vessels to act as relay nodes.
+
+| TL | Tech node              | Key capability                                                          |
+|----|------------------------|-------------------------------------------------------------------------|
+| 0  | *(starting)*           | Analog transmitters; practical up to low Earth orbit                   |
+| 1  | `lunarRangeComms`      | Miniaturised analog; practical communication to lunar distances. 0.3 W idle |
+| 2  | `digitalComms`         | Digital encoding; ~16× bandwidth increase; vessels can now relay. 8 W idle |
+| 3  | `interplanetaryComms`  | Inner solar system range. 19.5 W idle                                  |
+| 4  | `improvedComms`        | 64× bandwidth increase over TL2. 25.7 W idle                           |
+| 5  | `advancedComms`        | Slight bandwidth and efficiency improvements. 23 W idle                |
+| 6  | `deepSpaceComms`       | Practical communication to outer solar system. 21.4 W idle             |
+| 7  | `highDataRateComms`    | General amplifier and encoding improvements. 18.3 W idle               |
+| 8  | `massiveScaleComms`    | Further general improvements. 18.3 W idle                              |
+| 9  | `efficientComms`       | Power reduction. 11.7 W idle                                           |
+| 10 | `modernComms`          | Ka-band arraying; 32-metre antenna improvements. 9.5 W idle            |
+
+<Note>
+  Each tech level upgrade must be **purchased** in the R&D facility before you can use it, even after researching the corresponding tech node. Check the upgrade panel — the part upgrade must be bought explicitly.
+</Note>
+
+## Early career: line-of-sight operations
+
+In the early game, you have only analog (TL0) antennas and the KSC ground station network. This limits you to:
+
+- Direct line-of-sight from KSC or one of its tracking stations
+- Short-duration missions where blackout periods are acceptable for uncrewed probes
+- Crewed missions, which do not require a comm link for control (crew can pilot the vessel manually)
+
+Most early contracts — sounding rockets, atmospheric probes, simple orbital missions — can be completed within KSC line-of-sight. The constraint becomes meaningful when you attempt missions around the Moon or beyond.
+
+## Building a relay network
+
+For any mission beyond low Earth orbit where you need continuous contact, you need a relay network. The minimum viable architecture for cislunar coverage is:
+
+<Steps>
+  <Step title="Research lunar-range comms (TL1)">
+    Unlock `lunarRangeComms` in the tech tree and purchase the TL1 upgrade in R&D. This gives your antennas practical range to the Moon.
+  </Step>
+  <Step title="Research digital comms (TL2) for relay capability">
+    Vessels cannot act as relay nodes until TL2 (`digitalComms`). Purchase the TL2 upgrade to enable relaying. Note the increased idle power draw (8 W) — your relay satellites need adequate power generation.
+  </Step>
+  <Step title="Design a relay satellite">
+    A minimal relay satellite needs: a TL2+ antenna, enough solar power to cover the antenna's idle draw continuously (including eclipse), and a propulsion system to reach its target orbit.
+  </Step>
+  <Step title="Select a relay orbit">
+    For lunar coverage, a highly elliptical orbit (HEO) or a Lagrange point position can provide long dwell times with visibility of both KSC and the lunar far side. For Mars or beyond, relay satellites in heliocentric orbit near the target body are the standard approach.
+  </Step>
+  <Step title="Launch and verify coverage">
+    After deploying your relay, open the tracking station and verify that the target mission area shows a signal path through the relay. Test with an uncrewed probe before committing a high-value mission.
+  </Step>
+</Steps>
+
+<Tip>
+  Deploy relay satellites as early dedicated missions, before you need them for science or crewed flights. A relay constellation is infrastructure — building it reactively, after you have already designed a mission that depends on it, delays your program.
+</Tip>
+
+## Probe control without a comm link
+
+If a probe loses its comm link:
+
+- **No new commands can be sent** — the probe executes only what was already programmed via manoeuvre nodes or scripted actions
+- **Ongoing actions may continue** — an engine burn already in progress typically completes
+- **Science data is not lost** — data collected during blackout is retained and transmitted when contact resumes
+- **Restore contact to regain control** — wait for a relay to come into view, or accept the loss if the probe is beyond recovery range
+
+Crewed vessels do not lose control during comm blackout — your astronauts can still pilot the craft. However, mission control cannot monitor telemetry or send updated flight plans.
+
+## Antenna selection
+
+Different antennas trade range, power draw, directionality, and mass:
+
+<AccordionGroup>
+  <Accordion title="Omnidirectional antennas">
+    Short to medium range; no pointing required. Suitable for low Earth orbit operations, crew rescue vessels, and relay satellites that need to communicate in all directions simultaneously. Limited to lower tech levels for deep space use.
+  </Accordion>
+  <Accordion title="Directional (dish) antennas">
+    Long range; must be pointed at a target. Used for deep space missions and high-bandwidth data return. Higher tech levels dramatically extend effective range. Require attitude control to maintain lock.
+  </Accordion>
+  <Accordion title="Relay-capable antennas (TL2+)">
+    Any antenna at TL2 or higher on a vessel designated as a relay can forward signals between KSC and other vessels. The relay vessel itself must have a power supply that can sustain the antenna's idle draw indefinitely.
+  </Accordion>
+</AccordionGroup>
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Tech tree" icon="sitemap" href="/concepts/tech-tree">
+    Unlock communications nodes to access higher tech level antennas and relay capabilities.
+  </Card>
+  <Card title="Construction" icon="rocket" href="/gameplay/construction">
+    Budget relay satellite build times into your program schedule.
+  </Card>
+</CardGroup>

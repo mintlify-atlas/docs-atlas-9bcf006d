@@ -1,0 +1,87 @@
+---
+title: "Career overview"
+description: How RP-1 career mode works at a high level — the economic loop, reputation, difficulty settings, and the major systems you'll interact with throughout a playthrough.
+---
+
+RP-1 replaces KSP's standard career mode with a historically-grounded progression starting in the early 1950s. Instead of science-gated parts and simple fund rewards, you run a space agency: you accept programs, pay staff salaries, build and tool hardware, train crews, and advance through history from V-2 descendants to crewed lunar missions and beyond.
+
+## The economic loop
+
+Everything in RP-1 connects back to a single economic loop:
+
+<Steps>
+  <Step title="Accept programs">
+    Visit the Administration Building and accept one or more programs. Each program has a nominal duration and a `baseFunding` value that pays out over that period. Programs are the primary source of income for your agency. See [Space programs](/concepts/programs) for details.
+  </Step>
+  <Step title="Spend on R&D and infrastructure">
+    Use incoming funds to research tech tree nodes (science points required), pay entry costs to unlock individual parts, purchase tooling so you can build hardware faster, upgrade facilities, hire engineers and researchers, and train crew. See the [Tech tree](/concepts/tech-tree) page for how researching and unlocking parts work.
+  </Step>
+  <Step title="Complete contracts">
+    Build vehicles, launch them, and complete the milestone and objective contracts tied to your active programs. Contracts award reputation on completion. See [Contracts](/concepts/contracts) for an overview of the contract categories.
+  </Step>
+  <Step title="Earn reputation and Confidence">
+    Reputation drives a baseline government subsidy (separate from program funding). Completing optional contracts within your active programs converts reputation into **Confidence** at a 5:1 ratio. Confidence is required to accept new programs and to run programs at Fast speed.
+  </Step>
+  <Step title="Unlock better programs">
+    Completing a program's required objectives lets you mark it complete, earn a bonus reputation reward if you finished early, and unlock successor programs. This opens up higher-value contracts and more funding, continuing the loop.
+  </Step>
+</Steps>
+
+## Reputation and Confidence
+
+**Reputation** is a persistent score that represents your agency's standing. It affects the size of your government subsidy each month. The subsidy starts at roughly ₡25,000/year in 1951 and scales up to ₡600,000/year by the late 1960s as global interest in spaceflight grows — regardless of your reputation score — but your actual subsidy is multiplied by your current reputation level.
+
+Reputation decays slowly over time at a rate of about 0.044% per day (`repPortionLostPerDay`) if you aren't completing contracts. Completing contracts awards reputation immediately; completing a program early grants a bonus of `repDeltaOnCompletePerYearEarly` per year of early completion. Finishing a program late costs `repPenaltyPerYearLate` per year overdue.
+
+**Confidence** is a separate currency used specifically to activate programs. Each program has a `CONFIDENCECOSTS` block defining the cost for Normal and Fast speeds. Completing optional contracts listed in a program's `OPTIONALS` block converts their reputation rewards into Confidence. The global conversion rate is 5 reputation → 1 Confidence.
+
+## Maintenance and ongoing costs
+
+Running a space agency has ongoing costs beyond launch vehicle hardware:
+
+- **Staff salaries** — Engineers cost ₡500/year each; researchers cost ₡750/year. Idle engineers work at 25% salary.
+- **Facility maintenance** — Launch complexes, VABs, and other facilities have upkeep costs tied to their construction cost.
+- **Crew upkeep** — Astronauts cost between ₡2,500 and ₡8,000/year depending on facility level, plus extra per training certification (Suborbital, Orbital, EVA).
+- **In-flight crew** — Active missions cost ₡100/day per crewmember.
+
+Plan your program acceptance timing carefully: accepting a program with a long nominal duration provides a steady funding stream that should cover your overhead.
+
+## Difficulty settings
+
+RP-1 supports four difficulty presets. You choose when creating a new career.
+
+| Setting | Who it's for |
+|---|---|
+| **Easy** | Players new to RP-1 who want a forgiving introduction to the systems |
+| **Normal** | New players comfortable with KSP who want the intended experience |
+| **Moderate** | Experienced RP-1 players looking for a tighter economic challenge |
+| **Hard** | Veterans who want maximum pressure on funds, deadlines, and maintenance |
+
+The presets adjust the funds gain multiplier, reputation gain multiplier, science gain multiplier, and the penalty/reward multipliers for program timing. On harder settings, entry costs and facility upgrade costs are larger relative to program funding, so prioritizing which parts to unlock becomes more important.
+
+<Note>
+  If this is your first RP-1 career, Normal is recommended. Moderate and Hard assume familiarity with the tech tree, program timing, and launch complex cost management.
+</Note>
+
+## Major systems
+
+<CardGroup cols={2}>
+  <Card title="Tech tree" icon="diagram-project" href="/concepts/tech-tree">
+    RP-1 replaces the stock KSP tree with a historically ordered tree spanning the 1950s through the near future. Nodes cost science points to research; individual parts cost funds to unlock.
+  </Card>
+  <Card title="Space programs" icon="rocket" href="/concepts/programs">
+    Programs are the backbone of your funding. Accept them from the Administration Building, choose a speed, and complete their required contracts before the deadline.
+  </Card>
+  <Card title="Contracts" icon="file-contract" href="/concepts/contracts">
+    All contracts are built with Contract Configurator and organized into groups matching the program progression. Completing contracts earns reputation and fulfills program objectives.
+  </Card>
+  <Card title="Facilities" icon="building" href="/gameplay/facilities">
+    Upgrade the VAB, launchpad, astronaut complex, tracking station, and R&D facility to unlock larger rockets, more crew, and faster research.
+  </Card>
+  <Card title="Crew training" icon="user-graduate" href="/gameplay/crew-training">
+    Astronauts require training before they can fly missions. Training costs funds and time; the level required depends on the mission profile.
+  </Card>
+  <Card title="Tooling" icon="wrench" href="/gameplay/tooling">
+    Before you can build a new tank or structural part at full speed, you must purchase tooling for it. Tooling costs are a one-time investment per part size and type.
+  </Card>
+</CardGroup>

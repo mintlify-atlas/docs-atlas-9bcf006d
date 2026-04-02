@@ -1,0 +1,125 @@
+---
+title: 'Frequently asked questions'
+description: 'Answers to common questions about RP-1 gameplay, installation, and mod interactions.'
+keywords: ['faq', 'troubleshooting', 'help', 'questions', 'installation', 'avionics', 'TestFlight', 'tooling']
+---
+
+<AccordionGroup>
+  <Accordion title="My rocket exploded on the launchpad — what happened?" icon="circle-exclamation">
+    Several things can cause an immediate launchpad failure:
+
+    - **Tooling not purchased.** RP-1 requires you to buy tooling for any part whose dimensions you have not previously manufactured. If you skipped tooling, structural parts may be flagged as untooled and will fail on ignition or shortly after. Check the VAB toolbar for tooling warnings before rolling out. See [Tooling](/gameplay/tooling) for details.
+    - **Avionics can't control the rocket.** If your avionics unit is undersized for the controllable mass of the vehicle, you will have no attitude control. The rocket may tip and destroy itself. Check the avionics indicator in the editor. See [Avionics](/gameplay/avionics).
+    - **Structural failure.** High thrust-to-weight engines can cause structural failure if the rocket isn't rigid enough. Add struts or reduce engine throttle for first-stage ignition.
+    - **Engine ignition failure.** TestFlight gives engines a chance to fail based on their current reliability and accumulated flight data. A first-flight engine has low reliability by default.
+  </Accordion>
+
+  <Accordion title="Why is my engine failing so often?" icon="fire-flame-simple">
+    Engine reliability in RP-1 is managed by **TestFlight**. Every engine starts with a baseline failure rate, and that rate improves as you accumulate flight data units (DU) across multiple flights.
+
+    - An engine that has never flown before has very low reliability and a high chance of in-flight failure.
+    - Each successful flight contributes DU toward the engine's data curve. After enough flights, the failure rate drops to its rated minimum.
+    - You can check an engine's current reliability and DU in the TestFlight UI in the VAB and during flight.
+
+    The solution is to fly your engines repeatedly — start with shorter flights, build up data, then attempt more ambitious missions. See [TestFlight](/gameplay/test-flight) for a full explanation.
+  </Accordion>
+
+  <Accordion title="I can't control my probe or rocket — why?" icon="satellite">
+    Loss of control has two common causes in RP-1:
+
+    **Avionics lock.** Every vessel needs an avionics unit that can handle its controllable mass. If your avionics unit is too small, the vessel is locked and you cannot steer it. Open the avionics panel in the editor to check whether your current unit covers the vehicle's mass. Upgrade to a larger avionics part, or reduce the rocket's mass. See [Avionics](/gameplay/avionics).
+
+    **No communications link.** RP-1 uses CommNet. If your probe has no antenna, or its antenna can't reach a ground station or relay, you will lose control once it is out of range. Make sure your probe has an appropriate antenna and that DSN coverage reaches your target orbit. See [Communications](/gameplay/communications).
+  </Accordion>
+
+  <Accordion title="How do I get more funding?" icon="coins">
+    Funding in RP-1 comes from several sources:
+
+    - **Programs.** Accepting and completing programs is the primary income source. Programs pay out a lump sum when you complete their objectives. Keep at least one program active at all times. See [Programs](/concepts/programs).
+    - **Contracts.** Individual contracts pay out on completion. Accept contracts that align with your current missions to earn extra funds alongside program work. See [Contracts](/concepts/contracts).
+    - **Reputation.** Higher reputation unlocks higher-value programs and contracts.
+    - **Avoid overspending on maintenance.** Launch complex upkeep, facility costs, and crew salaries are ongoing. Don't build infrastructure faster than your income can support it. See [Maintenance](/gameplay/maintenance).
+
+    If you are running out of funds mid-career, look at your maintenance costs first — an oversized launch complex you aren't using is a common cause.
+  </Accordion>
+
+  <Accordion title="What difficulty should I play on?" icon="sliders">
+    RP-1 ships with four difficulty presets:
+
+    | Preset | Starting funds | Funds gain multiplier | Best for |
+    |---|---|---|---|
+    | Easy | 25,000 | 1.6× | New to RP-1 or Realism Overhaul |
+    | Normal | 15,000 | 1.2× | Some RO experience, first full RP-1 campaign |
+    | Moderate | 10,000 | 1.0× | Experienced RP-1 players |
+    | Hard | 5,000 | 0.8× | Experienced players seeking a challenge |
+
+    The RP-1 team recommends **Easy or Normal** for players new to RP-1, and **Moderate or Hard** for experienced players. Difficulty also affects facility repair costs, funds loss multipliers, and whether negative funds are allowed.
+  </Accordion>
+
+  <Accordion title="Why does it take so long to build my rocket?" icon="clock">
+    Build times are managed by **Kerbal Construction Time (KCT)**, which is part of the RP-1 install. Build time is determined by:
+
+    - The total mass and complexity of your vessel
+    - Your current VAB build rate (engineers assigned and facility level)
+    - Whether you are building a vessel from scratch or using a previously built and stored design
+
+    To reduce build times:
+
+    - Upgrade the Vehicle Assembly Building to increase your maximum build rate
+    - Assign more engineers to the VAB
+    - Reuse designs — a rocket you have already built gets a rollout bonus on subsequent builds
+    - Build simpler, lighter vehicles for early missions
+
+    See [Construction](/gameplay/construction) for a full breakdown of build time mechanics.
+  </Accordion>
+
+  <Accordion title="My crew can't train for this mission — why?" icon="user-graduate">
+    Crew training has several requirements that must all be met:
+
+    - **Rest and recuperation (R&R).** After a flight, crew members enter an R&R period proportional to their mission length before they can train again. Check the astronaut complex to see how long each kerbal must rest.
+    - **Mission requirements.** Some missions require crew to complete specific training courses before they qualify. Make sure the correct training is available and the crew member meets any prerequisite courses.
+    - **Training capacity.** You can only train as many crew as your astronaut complex level allows. Upgrade the facility to increase the cap.
+
+    See [Crew training](/gameplay/crew-training) for the full training system explanation.
+  </Accordion>
+
+  <Accordion title="How do I install RP-1?" icon="download">
+    The recommended method is **CKAN**, the mod manager for Kerbal Space Program. CKAN automatically resolves all required dependencies and installs them in the correct order.
+
+    Manual installation is possible but requires you to install every required mod and its own dependencies yourself. This is significantly more error-prone, especially given the number of dependencies that Realism Overhaul requires.
+
+    See the [Installation](/installation) page for step-by-step instructions.
+  </Accordion>
+
+  <Accordion title="What mods are required?" icon="list-check">
+    RP-1 requires Realism Overhaul and all its dependencies (including Real Solar System), plus a set of additional mods. The full list is on the [Recommended mods](/reference/recommended-mods) page.
+
+    CKAN will install all required mods automatically when you select RP-1 from the mod list.
+  </Accordion>
+
+  <Accordion title="Where can I get help?" icon="circle-question">
+    Two places:
+
+    - **Discord.** The RP-1 Discord server is the fastest way to get help from the community and the development team. Join at [discord.gg/V73jjNd](https://discord.gg/V73jjNd).
+    - **GitHub Issues.** If you have found a bug or want to report a problem, open an issue on the [RP-1 GitHub repository](https://github.com/KSP-RO/RP-1/issues). Check whether the issue already exists before opening a new one.
+  </Accordion>
+
+  <Accordion title="Why do I need to pay entry costs AND research costs?" icon="sack-dollar">
+    RP-1 uses a two-stage part unlocking system:
+
+    1. **Research (science points).** You spend science to research a tech node on the tech tree. This represents the theoretical knowledge being developed. See [Tech tree](/concepts/tech-tree).
+    2. **Entry cost (funds).** After researching a node, you must separately pay funds to unlock each individual part within it. This represents the cost of procuring, testing, and certifying that specific piece of hardware for use in your program.
+
+    This two-stage model means that researching a node does not automatically give you free access to every part in it. You choose which parts to unlock based on your budget and what you actually need. See [Entry costs](/gameplay/entry-costs) for details.
+  </Accordion>
+
+  <Accordion title="What is tooling and why is it expensive?" icon="screwdriver-wrench">
+    Tooling simulates the real cost of setting up a production line for a specific part size. In RP-1, many structural parts (fuel tanks in particular) require you to purchase tooling before you can use them in flight.
+
+    - **First use is expensive.** The first time you use a part of a given diameter and length, you pay the full tooling cost. This represents the one-time cost of tooling up manufacturing for that specific geometry.
+    - **Reuse is cheap.** Once a part geometry is tooled, you can use it again on future rockets at no additional cost. This incentivizes standardizing your designs around a small set of part dimensions.
+    - **Design convergence pays off.** If you build your rocket family around a consistent set of tank diameters and lengths, your tooling costs amortize quickly across many missions.
+
+    See [Tooling](/gameplay/tooling) for the full details on how tooling costs are calculated.
+  </Accordion>
+</AccordionGroup>

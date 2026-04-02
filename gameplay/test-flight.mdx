@@ -1,0 +1,134 @@
+---
+title: "TestFlight"
+description: "How engine reliability, Data Units, ignition failures, and the R&D system work in RP-1."
+---
+
+TestFlight simulates the harsh reality of early rocketry: new engine designs are unreliable, and reliability only improves through accumulated flight experience. In RP-1, every engine configuration has a **reliability rating** that determines the probability of ignition failure and in-flight failure. That rating starts low and rises as the engine accumulates **Data Units (DU)** from real flights.
+
+<Warning>
+  Brand-new engine configurations will fail. This is not a bug — it is the point. Plan your early missions assuming that engines may cut out, and build in abort modes and redundancy accordingly.
+</Warning>
+
+## Data Units and reliability
+
+Every engine configuration tracked by TestFlight has a **Data Units** counter. DU accumulate from:
+
+- **Flight time** — every second the engine runs in a real (non-simulation) mission adds DU
+- **R&D spending** — you can spend funds in the Research & Development facility to pre-purchase starting DU before the first flight
+
+As DU increases, the engine's reliability curve improves. At low DU, failure probability per unit time is high. As DU approaches the cap (`rndMaxData = 2500` DU), the engine approaches its maximum designed reliability.
+
+```cfg
+// TestFlightRnD.cfg — global R&D settings
+TFRNDSETTINGS
+{
+    updateFrequency = 86400   // DU tallied once per day
+
+    TEAM
+    {
+        points = 10.0         // DU purchased per transaction (small team)
+        costFactor = 5        // funds cost multiplier
+    }
+    TEAM
+    {
+        points = 12.5         // DU purchased per transaction (medium team)
+        costFactor = 7.5
+    }
+    TEAM
+    {
+        points = 15.0         // DU purchased per transaction (large team)
+        costFactor = 10
+    }
+}
+```
+
+The per-part R&D cost is derived from the part's purchase cost:
+
+```cfg
+rndCost = (part cost × 0.001) + 0.15
+rndRate = 6 / (part cost × 20)
+```
+
+Expensive engines cost more to advance via R&D but also tend to have higher starting reliability, reflecting the investment that went into their development.
+
+## Failure modes
+
+TestFlight exposes two primary failure modes for engines:
+
+<AccordionGroup>
+  <Accordion title="Ignition failure">
+    The engine fails to ignite when you trigger engine start. This is most likely at low DU. The probability of an ignition failure is tracked per-ignition attempt, so an engine with multiple restart attempts (e.g., a restartable upper stage engine) has multiple chances to fail. On crewed missions, an ignition failure during a critical burn — deorbit, trans-lunar injection, lunar orbit insertion — can be mission-ending.
+  </Accordion>
+  <Accordion title="In-flight failure">
+    The engine ignites successfully but fails during the burn. This can happen at any DU level but is far more likely at low DU. An in-flight failure on a single-engine stage will terminate the burn early. Multi-engine stages can sometimes complete a mission on reduced thrust, depending on the design.
+  </Accordion>
+</AccordionGroup>
+
+<Info>
+  TestFlight tracks reliability per **engine configuration**, not per individual part. An RD-107 and an RD-107A are separate configurations with separate DU counters, even though they share physical heritage.
+</Info>
+
+## Checking reliability
+
+You can inspect an engine's current DU and reliability statistics in two places:
+
+- **In the VAB/SPH** — hover over an engine in the parts list or right-click a placed engine part to see its TestFlight panel. This shows current DU, estimated failure rate, and the R&D options.
+- **On the launch pad / runway** — the TestFlight GUI (accessible from the toolbar) shows live reliability data for all engines on the current vessel before and during flight.
+
+The displayed failure rate is typically expressed as mean time between failures (MTBF) or failure probability per flight hour. A new engine with 0 DU may show an MTBF of a few minutes; a mature engine with 2000+ DU may show an MTBF measured in tens of hours.
+
+## TestFlight R&D: buying reliability before first flight
+
+You can spend funds in the **R&D Facility** to pre-accumulate DU for any engine configuration you have unlocked. This represents investment in ground test programs, component qualification, and analysis — exactly what real space programs did before committing to a flight article.
+
+<Steps>
+  <Step title="Open the R&D facility">
+    Access it from the Space Center. Select the engine configuration you want to advance.
+  </Step>
+  <Step title="Choose a team size">
+    Larger teams buy more DU per transaction but cost proportionally more funds. The three team sizes provide 10, 12.5, or 15 DU per purchase.
+  </Step>
+  <Step title="Purchase DU">
+    Each purchase advances the engine's starting DU. Repeat until the engine reaches acceptable reliability for your risk tolerance.
+  </Step>
+  <Step title="Verify in the editor">
+    Return to the VAB and check the engine's TestFlight panel. The improved DU should be reflected in a lower failure rate.
+  </Step>
+</Steps>
+
+<Tip>
+  For critical first flights — especially crewed missions — invest in R&D until the MTBF comfortably exceeds your planned burn duration. For expendable launchers on uncrewed test missions, accepting some risk early is a valid way to build flight heritage cheaply.
+</Tip>
+
+## Building flight heritage
+
+R&D spending is the fastest way to improve reliability before a first flight, but sustained flight operations are the only way to reach peak reliability. Each mission that includes a meaningful engine burn contributes DU.
+
+**Simulations do not count.** DU only accumulates from real launches. Run simulations to verify your flight plan and staging, but understand that the reliability number in the editor reflects only R&D spending — not simulation runs.
+
+Strategies for accumulating DU efficiently:
+
+- **Fly the same engine configuration repeatedly** — even on throwaway sounding rocket missions, every burn adds DU
+- **Accept early failures gracefully** — an uncrewed test flight that suffers an engine failure still contributes DU from the time the engine ran before failure
+- **Sequence programs carefully** — if you know you will need a new engine for a crewed mission in two years, start flying it on uncrewed missions now
+
+## Simulations
+
+RP-1 supports test flights (simulations) that let you fly a vehicle without spending hardware or affecting DU counters. Use simulations to:
+
+- Verify staging sequences and delta-v margins
+- Practice abort modes
+- Check payload deployment
+
+Remember: simulations do not contribute DU. They are practice runs, not qualification tests.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Life support" icon="heart-pulse" href="/gameplay/life-support">
+    An engine failure on a crewed mission can push the crew past their supply margins if the mission is extended.
+  </Card>
+  <Card title="Entry costs" icon="coins" href="/gameplay/entry-costs">
+    R&D spending for TestFlight is separate from, but related to, part entry costs.
+  </Card>
+</CardGroup>

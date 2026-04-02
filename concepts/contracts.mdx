@@ -1,0 +1,144 @@
+---
+title: "Contracts"
+description: How RP-1 uses Contract Configurator to organize contracts into historically-ordered categories, how contracts relate to programs, and the full progression from sounding rockets to interplanetary exploration.
+---
+
+All contracts in RP-1 are built with **Contract Configurator**, a KSP mod that replaces the procedural contract system with hand-authored, deterministic contracts. Every contract has explicit requirements, parameters, and rewards. There are no random contracts — what you see available always reflects your current program state and completed milestones.
+
+## Finding available contracts
+
+In the Mission Control building, contracts are organized under the top-level **RP-1** group, then into sub-groups that each correspond to a program or category. A contract only appears in Mission Control if:
+
+1. Its associated program is currently **active** (or in some cases completed), or it is a standalone Milestone contract
+2. All `REQUIREMENT` blocks in the contract definition are satisfied (facility levels, prior contract completions, etc.)
+3. The contract has not already been completed (most contracts have `maxCompletions = 1`)
+
+<Note>
+  You do not need to manually accept most program contracts — many auto-accept when their prerequisites are met, or become available immediately on accepting the associated program. Check Mission Control when you accept a new program.
+</Note>
+
+## How contracts relate to programs
+
+Every program's `OBJECTIVES` block lists specific contract names using `complete_contract`. The game tracks whether those contracts have been completed and gates the program's **Complete** button on all required objectives being met.
+
+The `OPTIONALS` block lists additional contracts that are associated with the program but not required to finish it. Completing optional contracts converts their reputation reward to Confidence at a 5:1 ratio, providing a passive way to build Confidence for future program activations.
+
+For example, the `SuborbRocketResearch` program requires:
+- `KarmanLine` — reach 100 km altitude with an uncrewed rocket
+- `SoundingRocketFilm` — return a film canister from high altitude
+- `SoundingRocketBio` — return a biological sample from a suborbital trajectory
+- `SoundingRocketAdvancedBio` — return a more complex biological experiment
+
+Its optional contracts (`SoundingDifficult`, `SoundingIntermediate`, etc.) provide bonus Confidence when completed.
+
+## Progression flow
+
+RP-1 contracts follow a roughly historical progression from 1950s rocketry through lunar exploration, planetary missions, and beyond.
+
+<Steps>
+  <Step title="Sounding rockets and early milestones">
+    The first contracts establish basic rocketry capability. You break the sound barrier, reach the Karman line (100 km), achieve downrange distance milestones, and fly biological payloads. The `Milestones` group contains one-time FAI-recognized records; the `SuborbRocketDev` and `SuborbRocketResearch` groups contain the specific payload and altitude progression contracts.
+
+    Key contracts: `KarmanLine`, `SuborbitalReturn`, `DownrangeEarly`, `Downrange`, `SoundingRocketFilm`, `SoundingRocketBio`, `SoundingRocketAdvancedBio`
+  </Step>
+  <Step title="X-plane research">
+    Parallel to early rocketry, the `EarlyXPlanes` group covers experimental aircraft programs. You break the sound barrier, reach Mach 2, climb to stratospheric altitudes, achieve hypersonic flight, and ultimately reach the Karman line in a crewed aircraft. These contracts require an upgraded Astronaut Complex and trained pilots.
+
+    Key contracts: `BreakSoundBarrier`, `XPlanesSupersonicMach2`, `XPlanesStratosphericResearch`, `XPlanesHighAltitude`, `XPlanesHypersonic`, `XPlanesKarman`
+  </Step>
+  <Step title="Early satellites">
+    Once you can reach orbit, the `EarlySatellites` and `EarlySatellites-Heavy` groups take over. You launch the first satellite, a science satellite, an atmospheric analysis satellite, the first polar-orbit satellite, and the first solar-powered satellite. Choosing the Heavy variant requires larger payloads but pays out more.
+
+    Key contracts: `FirstSatellite`, `FirstScienceSat`, `AtmoSat`, `FirstPolarSat`, `FirstSolarSat` (Light); `FirstSatellite-Heavy`, `FirstBioSat-Heavy`, `FirstScienceSat-Heavy` (Heavy)
+  </Step>
+  <Step title="Earth observation and commercial satellites">
+    After establishing basic orbital capability, you pivot to more specialized satellites. The `EOS` (Earth Observation Satellites) group covers cosmic ray detectors, magnetosphere mapping, infrared radiometers, and early film-return reconnaissance satellites. The `SkoposCommercialApplications` groups cover commercial communications and relay satellites that must remain operational for extended periods.
+
+    Key contracts: `EOSCosmicRay1`, `EOSCherenkov`, `EOSMagScan1`, `EOSIRRad1`, `EOSCorona`, early communications relay contracts
+  </Step>
+  <Step title="Early lunar probes">
+    The `EarlyLunarProbes` and `UncrewedLunarSurface` groups send your first probes to the Moon: flybys, orbiters, impactors, soft landers, and eventually rovers. These require interplanetary avionics and communications improvements.
+  </Step>
+  <Step title="Crewed Earth orbit">
+    The `CrewedOrbit` and `CrewedOrbitAdv` groups cover the first crewed orbital flights, EVAs, multi-crew missions, and long-duration Earth orbit. These require fully trained astronauts, upgraded facilities, and life support capable of sustaining crew for multiple days.
+
+    Key contracts: `first_OrbitCrewed`, `first_EVA`, early crewed duration records
+  </Step>
+  <Step title="Space stations">
+    The `EarlyEarthSpaceStation` and subsequent station groups require you to build and crew orbital stations, achieve crew rotation milestones, and keep stations occupied for progressively longer durations.
+  </Step>
+  <Step title="Crewed lunar exploration">
+    The `CrewedLunar` group covers crewed lunar flybys, orbiters, and landings. These are among the highest-value contracts in the game and require the most preparation: large rockets, trained crew for long-duration missions, advanced life support, and lunar-rated heat shields.
+
+    Key contracts: `first_MoonFlybyCrewed`, `first_MoonLandingCrewed`
+  </Step>
+  <Step title="Interplanetary and beyond">
+    Beyond the Moon, contracts cover Mars, Venus, Mercury, the outer planets, and their moons. The `MartianSurfaceExploration`, `VenusSurfaceExp`, `MercuryExploration`, `JupiterObservation`, `SaturnObservation`, and `OuterPlanetFlyby` groups extend the game into the modern and near-future eras.
+  </Step>
+</Steps>
+
+## Contract categories
+
+<CardGroup cols={2}>
+  <Card title="Sounding Rockets" icon="arrow-up" href="/concepts/programs">
+    The foundation of early career: altitude and downrange milestones, film return, and biological payload experiments. Associated with `SuborbRocketDev` and `SuborbRocketResearch` programs.
+  </Card>
+  <Card title="X-Plane Research" icon="plane" href="/concepts/programs">
+    Crewed experimental aircraft contracts progressing from breaking the sound barrier through hypersonic flight and reaching the Karman line. Associated with `EarlyXPlanes` (HSF program).
+  </Card>
+  <Card title="Early Satellites" icon="satellite" href="/concepts/programs">
+    First orbital launches, science satellites, polar satellites, and the first solar-powered satellite. Available in Light (smaller payloads) and Heavy (larger, more lucrative) variants.
+  </Card>
+  <Card title="Earth Observation Satellites" icon="earth-americas" href="/concepts/programs">
+    Magnetosphere mapping, cosmic ray detection, infrared radiometry, and film-return reconnaissance. Associated with `EarthObservationScience1` and related programs.
+  </Card>
+  <Card title="Commercial Applications" icon="signal" href="/concepts/programs">
+    Communications relay satellites, GEO networks, and commercial-use spacecraft. The Skopos Commercial Applications series requires maintaining relays for extended periods.
+  </Card>
+  <Card title="Early Lunar Probes" icon="moon" href="/concepts/programs">
+    Uncrewed lunar flybys, orbiters, impactors, and surface landers. Prerequisite to crewed lunar programs.
+  </Card>
+  <Card title="Crewed Orbit" icon="user-astronaut" href="/concepts/programs">
+    First crewed orbital flights, EVAs, long-duration missions, and advanced crewed orbital maneuvers. Require upgraded Astronaut Complex and trained crew.
+  </Card>
+  <Card title="Crewed Lunar" icon="rocket" href="/concepts/programs">
+    Crewed lunar flybys, orbital missions, and landings. The most demanding and highest-reward contracts in the mid-to-late game.
+  </Card>
+  <Card title="Space Stations" icon="building" href="/gameplay/facilities">
+    Early station prototypes, modular station assembly, long-duration crew stays, and eventually large orbital habitats.
+  </Card>
+  <Card title="Planetary Exploration" icon="globe" href="/concepts/career-overview">
+    Mars, Venus, Mercury, and outer planet contracts spanning flybys, orbiters, atmospheric probes, surface landers, and crewed missions. Extends into the modern and near-future eras.
+  </Card>
+  <Card title="Records" icon="trophy" href="/concepts/career-overview">
+    One-time FAI-recognized records for altitude, speed, duration, and other firsts. Separate from program contracts; available as standalone milestones throughout the career.
+  </Card>
+  <Card title="Human Records" icon="star" href="/concepts/career-overview">
+    Crewed versions of record contracts: first human in space, first orbital flight, first EVA, first lunar flyby, first lunar landing, and other historical firsts.
+  </Card>
+</CardGroup>
+
+## Records contracts
+
+The `Records` and `HumanRecords` groups (agent: Fédération Aéronautique Internationale) contain one-time milestone contracts that are not tied to a specific program. These represent internationally recognized firsts and pay out reputation on completion. They become available as you reach the necessary capability thresholds:
+
+- **Altitude records** — incremental altitude milestones beyond the Karman line
+- **Human spaceflight firsts** — first human in space, first orbital human flight, first EVA, first spacewalk duration records
+- **Lunar records** — first lunar flyby, first lunar orbiter, first crewed lunar flyby, first crewed lunar landing
+
+Completing Human Records contracts also grants **applicants** (crew candidates) to your Astronaut Complex, reflecting the public interest a major achievement generates. For example, completing `first_OrbitCrewed` adds 200 applicants; `MoonLanding` adds 250.
+
+## Contract requirements and cooldowns
+
+Many repeatable optional contracts have **soft cooldowns** defined in `Groups.cfg`. These are `expectedDays` values that tell Contract Configurator how frequently to regenerate the contract. For example:
+
+- Altitude sounding optionals: 90-day cooldown
+- Distance sounding optionals: 135-day cooldown
+- Bio sample optionals: 90–160 days depending on complexity
+- Lunar orbital optionals: 90-day cooldown
+
+Cooldowns are soft limits — the contract becomes available again after the specified number of days have passed since your last completion, not immediately after you finish it. Plan your launch cadence around these windows to efficiently convert optional contracts into Confidence.
+
+## Avionics guidance requirement
+
+Several early contracts note that "at least the first 50 seconds of the flight must be done under active guidance (using Near-Earth avionics)." This is a reminder that sounding rocket contracts in the early game require functional avionics — you cannot simply let a rocket fly ballistic from liftoff. Make sure your avionics unit can control the vehicle for the required phase of flight before accepting the contract. See [Avionics](/gameplay/avionics) for how the avionics system works.

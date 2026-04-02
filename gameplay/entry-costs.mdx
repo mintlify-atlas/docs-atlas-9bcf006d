@@ -1,0 +1,174 @@
+---
+title: "Entry costs"
+description: "One-time funds costs to unlock individual parts after researching a tech node in RP-1."
+---
+
+In RP-1, researching a tech node with science points is only the first step. Before you can use any individual part from that node, you pay an **entry cost** — a one-time funds expenditure that represents the engineering effort, licensing, and industrial infrastructure needed to make that part available.
+
+Entry costs and tooling costs are entirely separate systems. Entry costs unlock a part for use anywhere in your career. Tooling costs apply later, when you manufacture a specific dimensional configuration of that part.
+
+## How entry costs work
+
+<Steps>
+  <Step title="Research the tech node">
+    Spend science points to unlock a tech node. This makes the node's parts visible in the tech tree, but they are not yet available to build.
+  </Step>
+  <Step title="Purchase individual parts">
+    Click on a researched node to see its parts listed individually. Each part shows its entry cost in funds. Pay the entry cost for each part you want to use.
+  </Step>
+  <Step title="Parts become available">
+    Once you pay the entry cost, the part is permanently unlocked. You can use it in any vessel for the rest of your career without paying again.
+  </Step>
+  <Step title="Receive unlock credit">
+    Some program milestones and contracts award **unlock credit** that can offset entry costs. Unlock credit applies automatically when you purchase a part.
+  </Step>
+</Steps>
+
+<Note>
+  You do not need to unlock every part in a tech node. If a node contains ten engines but you only intend to use two, you only pay the entry costs for those two. This lets you prioritize spending on parts that matter to your current program.
+</Note>
+
+## Entry cost modifiers
+
+`EntryCostModifiers.cfg` defines named cost modifiers that parts reference. Rather than a flat cost per part, many parts build on shared engineering costs — paying for one engine's turbopump development reduces the cost of related engines that share that technology.
+
+### How modifiers chain
+
+A modifier entry has the form:
+
+```cfg
+ModifierName = baseCost, prerequisite1, prerequisite2, ...
+```
+
+When you unlock a part that references `ModifierName`, the game checks whether you have already paid for each prerequisite modifier. If you have, those costs are subtracted (you get a discount). If you have not, those prerequisite costs are added to your total.
+
+### Engine technology modifiers
+
+Engine entry costs chain through the development history of their turbopump and combustion cycle lineage. Examples from `EntryCostModifiers.cfg`:
+
+```cfg
+// Turbopump development chains
+HydroloxProp = 50000
+HydroloxPumps = 50000, HydroloxProp      // 50k, factored across LR87-LH2, J-2, RL10
+StagedCombustion = 40000
+StagedHydrolox = 100000, StagedCombustion, HydroloxPumps
+
+// Propellant handling experience
+NTOOxidizer = 5000
+HypergolicPumps = 25000, HydrazineFuel, NTOOxidizer
+AerozineFuel = 10000, HydrazineFuel
+HydrazineFuel = 10000, HydyneFuel
+```
+
+This structure means that unlocking a staged-combustion hydrolox engine (like the SSME or RD-0120) requires paying for the entire chain of turbopump technology unless you have already unlocked related engines that share those prerequisites.
+
+### Solid motor modifiers
+
+Solid motors have their own technology chain tracking the development of propellant chemistry, casing materials, and thrust vector control:
+
+```cfg
+SolidsHollow = 5000          // WW2 US tech
+SolidsComposite = 5000       // Rubberized composite propellant
+SolidsFiber = 20000          // Fiberglass casing (Altair era)
+SolidsAluminum = 50000, SolidsComposite, SolidsHollow    // Aluminum addition
+SolidsTVC = 100000           // Thrust vector control
+SolidsLarge = 100000, SolidsFiber, SolidsHollow
+SolidsSegmented = 50000, SolidsLarge
+```
+
+Unlocking large segmented solid motors (like the Space Shuttle SRBs) costs far more if you have not already paid for fiberglass casings, composite propellants, and large motor experience.
+
+### Throttling and restart modifiers
+
+```cfg
+throttlingPF = 10000     // Pressure-fed throttling
+throttlingTP = 30000     // Turbopump throttling
+PumpReignition = 20000   // Engine relight capability
+```
+
+These modifiers apply to individual engine capabilities. An engine with restart capability references `PumpReignition` — if you have already paid for it via a different restartable engine, your next restartable engine is cheaper.
+
+## Historical engine lineage
+
+The modifier system maps to real engineering history. The Navaho program produced the foundational American turbopump technology that underpins almost every subsequent US kerolox engine:
+
+```cfg
+Navaho-PhaseI-TP = 1              // Captured A-4 testing (~1946)
+Navaho-PhaseII-TP = 10000, Navaho-PhaseI-TP
+Navaho-PhaseIII-TP = 5000, Navaho-PhaseII-TP, MonolithicInjectors
+Navaho-PhaseIV-TP = 40000, Navaho-PhaseIII-TP
+Navaho-TP = 40000, Navaho-PhaseIV-TP   // Basis of all American TP engines
+
+H1-TP = 33750, Navaho-TP-1959
+```
+
+If you unlock early Navaho-derived engines, you pay into this chain. Later engines like the H-1 (Saturn IB first stage) cost less because the prerequisite turbopump R&D is already credited.
+
+## Viewing entry costs
+
+To see the entry cost of a part before purchasing it:
+
+1. Open the **Research & Development** building.
+2. Click on a researched (yellow/gold) tech node.
+3. The node detail panel lists each part with its individual entry cost.
+4. Parts you have already unlocked show as purchased.
+
+<Tip>
+  Focus early career funds on the parts you are actively using rather than unlocking entire tech nodes. A node might contain a dozen engine variants but you may only need two or three for your current program. Save the entry cost funds for facility upgrades or tooling.
+</Tip>
+
+## Identical parts and shared costs
+
+Some parts are considered variants of the same design and share entry cost modifiers. Unlocking one variant reduces or eliminates the cost of a closely related variant. This is defined through the `identicalParts` system and the modifier prerequisites in `EntryCostModifiers.cfg`.
+
+For example, successive marks of a rocket engine (e.g., `-165K`, `-200K`, `-205K` thrust variants) typically list earlier marks as prerequisites, so each upgrade costs only the incremental development rather than the full engine price.
+
+## Entry costs vs. tooling costs
+
+It is important to understand the distinction between these two systems:
+
+| | Entry cost | Tooling cost |
+|---|---|---|
+| **When paid** | Once, to unlock the part from the tech tree | Each time you build a new dimensional configuration |
+| **What it unlocks** | The part itself, for any use | A specific diameter × length for procedural parts |
+| **Persists across career** | Yes, permanently | Yes, once tooled a size stays tooled |
+| **Can be discounted** | Yes, via unlock credit and prerequisite modifiers | Yes, via `costReducers` for related tank types |
+| **Configured in** | `EntryCostModifiers.cfg`, part configs | `ToolingDefinitions.cfg`, `ModuleTooling*` modules |
+
+<Note>
+  You pay entry costs in the R&D building before you can build the part. You pay tooling costs in the VAB/SPH editor the first time you build a new size. Both are separate from the per-vessel build cost in the construction system.
+</Note>
+
+## Strategies for managing entry costs
+
+<AccordionGroup>
+  <Accordion title="Prioritize the critical path">
+    Identify the engines, tanks, and avionics you need for your next mission and unlock only those parts. Entry costs add up quickly if you try to unlock everything in a node at once.
+  </Accordion>
+  <Accordion title="Use unlock credit from contracts">
+    Many program milestone contracts award unlock credit. Check your available credit before spending raw funds on entry costs — the credit applies automatically and reduces the net cost.
+  </Accordion>
+  <Accordion title="Unlock prerequisite engines first">
+    If you plan to use advanced engine technology, unlock the simpler prerequisite engines first even if you do not intend to fly them. This pays into the modifier chain and reduces the cost of the advanced engine you actually want.
+  </Accordion>
+  <Accordion title="Time your tech node research">
+    Researching a node does not require you to immediately buy all the parts. Research the node when you have the science, then spread the entry cost purchases over several contracts' worth of funding as you need each part.
+  </Accordion>
+</AccordionGroup>
+
+## Related systems
+
+<CardGroup cols={2}>
+  <Card title="Tech tree" icon="sitemap" href="/concepts/tech-tree">
+    Entry costs are the second gate after science — research the node, then pay the entry cost.
+  </Card>
+  <Card title="Tooling" icon="wrench" href="/gameplay/tooling">
+    Tooling costs apply after entry costs, when you manufacture a specific part configuration.
+  </Card>
+  <Card title="Programs" icon="rocket" href="/concepts/programs">
+    Programs generate unlock credit that offsets entry costs for parts relevant to your active program.
+  </Card>
+  <Card title="Contracts" icon="file-contract" href="/concepts/contracts">
+    Many contracts award funds and unlock credit used to pay for entry costs and tooling.
+  </Card>
+</CardGroup>

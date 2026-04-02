@@ -1,0 +1,169 @@
+---
+title: 'Configurable start'
+description: 'Skip the sounding rocket era, jump to a specific year, or create custom career scenarios using the ConfigurableStart system built into RP-1.'
+keywords: ['configurable start', 'custom scenario', 'career start', 'preset', 'start date', 'tech unlock']
+---
+
+ConfigurableStart lets you customize where your RP-1 career begins. Instead of always starting in the early 1950s with no technology, you can choose a preset that places you at a specific point in the space race — or create your own preset to share with others.
+
+The mod runs exactly once, at career creation. After you see the KSC for the first time, it stops. Nothing carries over between saves or runs again unexpectedly.
+
+## What you can configure
+
+A scenario preset can set any combination of the following:
+
+| Field | Description |
+|---|---|
+| `startingDate` | The in-game calendar date when your career begins (e.g. `1957-01-01T06:00:00`) |
+| `startingFunds` | Initial funds balance |
+| `startingScience` | Starting science points |
+| `sciEarned` | Total science earned (affects what counts as "already researched") |
+| `startingRep` | Starting reputation |
+| `startingConfidence` | Starting confidence (RP-1 currency for programs) |
+| `unlockCredit` | Credit applied toward part unlock costs |
+| `unlockedTechs` | Comma-separated list of tech node IDs to unlock immediately |
+| `unlockPartsInParentNodes` | Whether to also unlock parts in nodes above the listed ones |
+| `unlockPartUpgrades` | Whether to unlock part upgrades in the unlocked nodes |
+| `partUnlockFilters` | Fine-grained filter on which parts within nodes to unlock |
+| `facilities` | Facility upgrade levels to apply at start |
+| `applicants` | Number of applicant kerbals to add to the roster |
+| `tfStartingDU` | TestFlight data units for specific engines (e.g. `RD-100@5000`) |
+| `rfUnlockedConfigs` | RealFuels engine configs to unlock at start |
+| `completedContracts` | Contracts to mark as already completed |
+| `acceptedContracts` | Contracts to place in the active queue |
+| `COMPLETED_PROGRAM` | Programs to mark as completed, with accepted/completion dates |
+| `ACCEPTED_PROGRAM` | Programs to place in the active queue |
+
+## Supported mods
+
+ConfigurableStart integrates with the following mods when they are installed:
+
+- **RP-1** — tech nodes, programs, contracts, confidence
+- **TestFlight** — engine data units (`tfStartingDU`), so engines start with pre-earned reliability
+- **RealFuels** — unlocked engine configs (`rfUnlockedConfigs`)
+- **Kopernicus / custom planet packs** — starting date is applied correctly regardless of the star system
+- **Contract Configurator** — contracts can be automatically completed or accepted at career start
+
+## Choosing a preset in-game
+
+When you create a new career, a preset picker appears on the game creation screen. Select a preset from the list to preview its description, then start the game. If you select **None**, your career begins at the default RP-1 starting point with no modifications.
+
+<Note>
+  A current limitation of custom scenario start is that you cannot choose a different launch site from the default (Cape Canaveral). You will start at KSC regardless of which preset you select.
+</Note>
+
+## Built-in presets
+
+RP-1 ships with the following preset in `GameData/RP-1/Scenarios/1957Start.cfg`:
+
+### 1957 Light sats
+
+Start the space race in 1957 with a generic setup. You receive all tech nodes relevant to this period, some pre-earned TestFlight experience on early engines, and a partially-funded agency. The Early Satellites program is already accepted with a time limit running.
+
+Key values:
+
+- **Date:** 1957-01-01
+- **Starting funds:** 25,000
+- **Unlock credit:** 315,000
+- **Starting confidence:** 1,500
+- **Techs unlocked:** `supersonicDev`, `orbitalRocketry1956`, `solids1956`, `materialsScienceSatellite`, `electronicsSatellite`, `earlyAvionics`, `earlyScience`
+- **Pre-trained engines:** A-4, WAC-Corporal, XASR-1, RD-100, RD-101 (5,000 DU each, RD-101 at 2,500)
+- **Accepted program:** Early Satellites
+
+### 1957 Heavy sats
+
+Start in 1957 with a Soviet-biased setup. You get a larger launch complex (up to 280 t) but no solids technology and a handicap in avionics. The Early Satellites (Heavy) program is already accepted.
+
+Key values:
+
+- **Date:** 1957-01-01
+- **Starting funds:** 25,000
+- **Unlock credit:** 230,000
+- **Starting confidence:** 1,250
+- **Techs unlocked:** `supersonicDev`, `orbitalRocketry1956`, `materialsScienceSatellite`, `electronicsSatellite`, `avionicsPrototypes`, `earlyScience`
+- **Launch complex:** 280 t pad
+- **Accepted program:** Early Satellites (Heavy)
+
+## Scenario config format
+
+Modders can add their own presets by placing a `.cfg` file anywhere in `GameData/`. ConfigurableStart detects all files containing `CUSTOMSCENARIO` nodes automatically.
+
+```cfg
+CUSTOMSCENARIO
+{
+    name        = My Custom Start
+    description = A short description shown in the preset picker.
+
+    startingDate    = 1960-04-12T09:07:00
+    startingFunds   = 50000
+    unlockCredit    = 200000
+    startingScience = 5
+    sciEarned       = 50
+    startingRep     = 300
+    startingConfidence = 1000
+
+    unlockedTechs            = supersonicDev, orbitalRocketry1956, earlyAvionics
+    unlockPartsInParentNodes = false
+    unlockPartUpgrades       = false
+
+    applicants = 300
+
+    // TestFlight: give engines pre-earned data units
+    tfStartingDU = RD-107@3000, RD-108@3000
+
+    // RealFuels: unlock engine configs by name
+    rfUnlockedConfigs = RD-107, RD-108
+
+    completedContracts = first_FirstFlight, KarmanLine
+    acceptedContracts  =
+
+    COMPLETED_PROGRAM
+    {
+        name                = SuborbRocketDev
+        speed               = Normal
+        accepted            = 1951-01-01T00:01:00
+        objectivesCompleted = 1955-01-01T06:00:00
+        completed           = 1955-01-01T06:00:00
+    }
+
+    ACCEPTED_PROGRAM
+    {
+        name     = EarlySatellites
+        speed    = Normal
+        accepted = 1958-01-01T06:00:00
+    }
+
+    LCData
+    {
+        Name      = LC 100t
+        massMax   = 100
+        massOrig  = 100
+        sizeMax   = 6, 32, 6
+        lcType    = Pad
+        isHumanRated = false
+        resourcesHandled
+        {
+            LqdOxygen = 70000
+            Kerosene  = 44000
+        }
+    }
+}
+```
+
+<Tip>
+  Refer to the built-in `1957Start.cfg` for a full working example. It covers every supported field, including `COMPLETED_EXPERIMENTS` blocks for pre-filling science data.
+</Tip>
+
+## Use cases
+
+<AccordionGroup>
+  <Accordion title="Skip the sounding rocket phase">
+    If you've already played through the early 1950s content and want to begin a fresh save at a more advanced point, select the **1957 Light sats** or **1957 Heavy sats** preset. You start with relevant tech, funded engines, and an active program to pursue immediately.
+  </Accordion>
+  <Accordion title="Recreate a historical era">
+    Set `startingDate` to the exact date of a historical event, unlock the matching tech nodes, and pre-train the engines used in that era with `tfStartingDU`. This lets you roleplay a space agency from any point in history — Sputnik, Vostok, Apollo, or beyond.
+  </Accordion>
+  <Accordion title="Create scenarios for your mod or planet pack">
+    If you are building a planet pack or a contract pack, ConfigurableStart lets you ship a custom preset that gives players the right tech level and facilities for your system. No ModuleManager patches needed — just drop a `.cfg` file with a `CUSTOMSCENARIO` node into `GameData/`.
+  </Accordion>
+</AccordionGroup>

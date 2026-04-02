@@ -1,0 +1,123 @@
+---
+title: "Tech tree"
+description: How RP-1's custom tech tree works — researching nodes with science points, unlocking individual parts with funds, and planning your progression around program objectives.
+---
+
+RP-1 completely replaces KSP's stock technology tree with a custom tree designed around real spaceflight history. Nodes are ordered chronologically from post-war rocketry through the colonization era, and the parts available in each node reflect the technology that actually existed at that time.
+
+<Note>
+  There are two distinct steps to getting access to a new part in RP-1: **researching the node** and **unlocking the part**. Researching a node costs science points and makes the node's parts visible. Unlocking an individual part within that node costs funds (the entry cost) and is required before you can actually build with it. You can research a node without immediately unlocking every part in it.
+</Note>
+
+## Researching nodes
+
+Nodes cost science points to research, just as in stock KSP. You earn science points by:
+
+- Running science experiments (temperature scans, film return capsules, biological sample returns, magnetometer readings, etc.) and transmitting or recovering the data
+- Completing certain contracts that award science directly
+- Accumulating science through the R&D facility over time, proportional to your researcher headcount and their efficiency bonuses
+
+The R&D building must be upgraded to research higher-tier nodes. Some late-game nodes cost hundreds of science points and require a fully upgraded R&D facility.
+
+## Entry costs: unlocking individual parts
+
+After you research a node, each part inside it has an **entry cost** in funds. You must pay this cost before you can add the part to a vessel in the VAB. Entry costs represent the engineering investment required to put a technology into production.
+
+Entry costs are defined in `EntryCostModifiers.cfg` using a dependency system. More complex technologies require paying for their prerequisites first. For example:
+
+```cfg
+// EntryCostModifiers.cfg (excerpt)
+HydroloxProp = 50000
+HydroloxPumps = 50000, HydroloxProp       // requires paying HydroloxProp first
+StagedCombustion = 40000
+StagedHydrolox = 100000, StagedCombustion, HydroloxPumps  // requires both
+
+SolidsComposite = 5000
+SolidsAluminum = 50000, SolidsComposite, SolidsHollow
+SolidsTVC = 100000                         // thrust vector control for solids
+SolidsHTPB = 50000, SolidsCTPB            // HTPB propellant upgrade
+```
+
+Shared prerequisites are only paid once. If you have already unlocked `HydroloxProp` for one engine, you do not pay it again for the next hydrolox engine. This means the second engine in a family is always cheaper than the first.
+
+<Tip>
+  Before accepting a program, check which contracts it requires and trace back which parts you will need. Then look at the entry costs for those parts and budget accordingly. Unlocking an entire engine family is front-loaded: the first engine is expensive, but subsequent engines in the same family share most prerequisites.
+</Tip>
+
+## Major tech tree branches
+
+The RP-1 tree is organized into broad thematic branches, each with dozens of nodes spanning decades of real history.
+
+<AccordionGroup>
+  <Accordion title="Propulsion">
+    The largest branch covers every major propellant combination and engine cycle in real spaceflight history. It splits into several sub-branches:
+
+    - **Kerolox / early rocketry** — Post-War Rocketry Testing → Early Rocketry → year-by-year Orbital Rocketry nodes from 1956 through the near future. These cover engines from the V-2 era through Falcon 9-class boosters.
+    - **Hydrolox** — Prototype Hydrolox Engines → Early Hydrolox → decade-by-decade nodes covering RL-10, J-2, and later engines. Requires significant entry cost investment in `HydroloxProp` and `HydroloxPumps`.
+    - **Full-flow staged combustion (FRSC)** — Prototype FRSC Engines through the near future, covering Raptor-class engines.
+    - **Solids** — Solid rocket motors from basic hollow-core designs through large segmented boosters.
+    - **Electric propulsion** — Early Electric Propulsion through the near future, covering ion and Hall-effect thrusters.
+    - **Nuclear propulsion** — Prototype through Advanced Nuclear Propulsion nodes for NTR engines.
+    - **Jet engines** — Supersonic Plane Development → Supersonic Flight → Mature Supersonic → High Speed Flight → Advanced Jet Engines → Scramjets, covering aircraft propulsion from the early 1950s onward.
+  </Accordion>
+  <Accordion title="Avionics and probes">
+    Controls what guidance and autonomy your vehicles have. Early avionics are limited in capability; later nodes unlock better probe cores with more torque, storage, and processing power.
+
+    Nodes: Avionics Prototypes → Early Avionics and Probes → Basic Avionics and Probes → Early Interplanetary Avionics and Probes → Improved Avionics → Mature Avionics and Probes → Large Scale Avionics → Advanced Avionics and Probes → ... through the near future.
+
+    Avionics also governs the Procedural Avionics system, which controls how much payload mass a given avionics unit can manage. See [Avionics](/gameplay/avionics) for details.
+  </Accordion>
+  <Accordion title="Command modules (HSF capsules)">
+    Covers crewed capsules from the earliest designs through modern commercial crew vehicles.
+
+    Nodes: Basic Capsules → Second Generation Capsules → Lunar Orbiter Capsules → Mature Capsules → Improved Capsules → Advanced Capsules → Modern Capsules → Commercial Capsules → Near Future Capsules.
+
+    Each generation unlocks capsules with more crew capacity, better heat shields, and longer mission duration limits.
+  </Accordion>
+  <Accordion title="Communications">
+    Covers antenna technology required to maintain contact with distant spacecraft. Low-gain early antennae give way to high-gain dishes capable of interplanetary communication.
+
+    Nodes begin with basic near-Earth links and progress through Lunar Range Communications → Digital Communications → Interplanetary Communications → Improved Communications → Advanced Communications → Deep Space Communications → High Data Rate Communications. See [Communications](/gameplay/communications) for how the CommNet integration works.
+  </Accordion>
+  <Accordion title="Life support">
+    Required for crewed missions beyond the shortest durations. Early nodes cover basic consumables; later nodes support long-duration and closed-loop life support.
+
+    Nodes: Early Life Support and ISRU → Life Support and ISRU → Basic Life Support and ISRU → Improved Life Support and ISRU → Long-Term Life Support and ISRU → Advanced Life Support and ISRU → ... See [Life support](/gameplay/life-support) for how Kerbalism integrates with the tech tree.
+  </Accordion>
+  <Accordion title="Science instruments">
+    Covers the payloads used to conduct experiments and earn science points. Nodes unlock temperature sensors, film cameras (for film return missions), biological sample containers, magnetometers, spectrometers, and deep space science packages.
+
+    Nodes: Early Science → Satellite Era Science → Early Human Spaceflight Era Science → Interplanetary Era Science → Lunar Exploration Era Science → Surface Science → Deep Space Science Experiments → Exploration Era Science → Sample Return Science Experiments.
+  </Accordion>
+  <Accordion title="Structural and materials science">
+    Materials science nodes unlock structural components, fairings, and procedural parts at larger sizes. They also govern launch complex efficiency upgrades — higher materials science levels allow your engineers to improve a launch complex more per upgrade step.
+
+    Nodes: Post-War Materials Science → Early Materials Science → Satellite Era Materials Science → Early Human Spaceflight Materials Science → Advanced Capsules Era Materials Science → Lunar Exploration Era Materials Science → Space Station Era Materials Science → ... through the commercial and near-future eras.
+  </Accordion>
+  <Accordion title="Landing and EDL">
+    Covers heat shields, parachutes, and landing engines. Required for any crewed or sample-return mission.
+
+    Nodes: Entry, Descent and Landing → Human Rated EDL → Early Landing → Lunar Rated Heatshields → Lunar Landing → Improved Landing Engines → Advanced Uncrewed Landing → Reusability → Advanced Landing → Supersonic Inflatable Aerodynamic Decelerator (SIAD) → Hypersonic SIAD.
+  </Accordion>
+  <Accordion title="Space stations and habitats">
+    Unlocks docking ports, station modules, and long-duration habitat components needed for space station and lunar base programs.
+
+    Nodes: Space Station Prototypes → Space Station Development → Early Space Stations → Modular Space Stations → Large Scale Orbital Construction → Improved Orbital Construction → Inflatable Habitats → Improved Habitats → Advanced Habitats → Large Scale Habitats.
+  </Accordion>
+</AccordionGroup>
+
+## Planning your research
+
+Because science points and funds for entry costs are both limited early in a career, you should plan which branches to prioritize before spending.
+
+- **For early suborbital programs** — Focus on early kerolox propulsion nodes, Avionics Prototypes, Early Science, and enough structural/materials nodes to build the rocket sizes you need.
+- **For early satellite programs** — You need orbital-capable rocketry (the 1956–1957 Orbital Rocketry node), Basic Avionics and Probes, Satellite Era Science, and communications nodes for tracking.
+- **For crewed programs** — Add Basic Capsules, Early Life Support (for anything beyond short suborbital hops), and Human Rated EDL.
+
+<Tip>
+  Check each program's `objectivesPrettyText` in the Administration Building before accepting it. This tells you which contracts you must complete, and you can work backwards to determine which parts you need and therefore which nodes to prioritize researching and which parts to pay entry costs for.
+</Tip>
+
+## Entry cost unlock credit
+
+When you start a new career (or use a custom scenario like the 1957 start), you receive some **unlock credit** that can be spent immediately to unlock parts in already-researched nodes. This represents your agency's existing engineering knowledge at game start. The 1957 start scenario, for example, provides ₡315,000 in unlock credit alongside pre-researched nodes covering early propulsion and avionics. See [Configurable start](/reference/configurable-start) for more on custom start scenarios.
